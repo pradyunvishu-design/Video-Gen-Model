@@ -47,7 +47,7 @@ need the worker, n8n, Node, a browser or private production data.
 7. Import the JSON workflows from `n8n/`. They are disabled templates: bind your own
    n8n credentials, replace `https://video-worker.example.com`, and set your own
    spreadsheet ID. Spreadsheet tab names are retained, not private numeric IDs.
-8. Read the main README for individual stages and worker endpoints. Start with
+8. See the [worker guide](docs/WORKER.md) for individual stages and endpoints. Start with
    local tests and one short private canary; inspect cost/rights/quality gates
    before any full episode or schedule. No upload/publication automation is enabled.
 

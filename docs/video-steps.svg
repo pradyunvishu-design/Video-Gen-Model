@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="216" viewBox="0 0 1080 216" role="img" aria-labelledby="title">
+  <title id="title">From notes to narration to timed scenes to a video file</title>
+  <rect width="1080" height="216" rx="20" fill="#13222b"/>
+  <g fill="none" stroke="#75939b" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">
+    <path d="M230 90h72l-11-11m11 11-11 11M500 90h72l-11-11m11 11-11 11M770 90h72l-11-11m11 11-11 11"/>
+    <g stroke="#ade1cc">
+      <rect x="99" y="53" width="62" height="78" rx="6" transform="rotate(-10 130 92)" fill="#325658"/>
+      <rect x="110" y="45" width="62" height="80" rx="6" fill="#13222b"/>
+      <path d="M124 65h21m-21 15h34m-34 13h34m-34 13h17"/>
+      <path stroke-width="6" d="M360 82v16m10-30v44m10-58v72m10-54v36m10-25v14m10-35v56m10-72v88m10-63v38m10-34v30m10-22v14"/>
+      <rect x="623" y="54" width="104" height="65" rx="6"/>
+      <path d="M637 70h43m-43 11h25m-25 18h19m9 0h38m9 0h3" stroke-width="6"/>
+      <path stroke="#ffb78c" d="M685 47v80"/>
+      <rect x="893" y="55" width="104" height="68" rx="9" fill="#ade1cc"/>
+      <path d="M935 73v32l27-16z" stroke="#13222b" fill="#13222b"/>
+    </g>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="bold" text-anchor="middle" fill="#f6f5ec">
+    <text x="135" y="178">Your notes</text>
+    <text x="405" y="178">Narration</text>
+    <text x="675" y="178">Timed scenes</text>
+    <text x="945" y="178">Your MP4</text>
+  </g>
+</svg>
