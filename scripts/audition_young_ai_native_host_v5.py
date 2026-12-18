@@ -1,6 +1,12 @@
 """Audition original young-adult AI-news narrator voices with natural delivery."""
 from __future__ import annotations
 
+if not __package__:  # Also support python path/to/script.py outside the checkout.
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
+
 import json
 import math
 from pathlib import Path
@@ -18,7 +24,7 @@ from scripts.rebuild_clear_voice_aligned_intro import master
 
 
 ROOT = Path(__file__).resolve().parents[1]
-ENV_FILE = Path(r"C:\Users\kanag\Desktop\Hermes-Workspace\Youtube Automation for Magic hour\.env.worker")
+ENV_FILE = portable.worker_env()
 OUTPUT = ROOT / "output" / "voice_canary" / "young_ai_native_host_v5"
 MODEL = "gemini-3.1-flash-tts-preview"
 # Official voice labels: casual, clear, even, and youthful. The prompt keeps

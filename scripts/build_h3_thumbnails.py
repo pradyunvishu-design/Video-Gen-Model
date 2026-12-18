@@ -1,6 +1,12 @@
 """Create four source-first MiniMax H3 thumbnail candidates."""
 from __future__ import annotations
 
+if not __package__:  # Also support python path/to/script.py outside the checkout.
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
+
 import hashlib
 import json
 import subprocess
@@ -16,8 +22,8 @@ RUN_DIR = PROJECT_ROOT / "output" / "minimax_h3_10m"
 MEDIA_DIR = RUN_DIR / "official_media"
 OUT_DIR = RUN_DIR / "thumbnails"
 FFMPEG = str(LOCAL_FFMPEG_BIN / "ffmpeg.exe") if (LOCAL_FFMPEG_BIN / "ffmpeg.exe").is_file() else "ffmpeg"
-FONT_BOLD = Path("C:/Windows/Fonts/arialbd.ttf")
-FONT_REGULAR = Path("C:/Windows/Fonts/arial.ttf")
+FONT_BOLD = "arialbd.ttf"
+FONT_REGULAR = "arial.ttf"
 BG = "#080808"
 WHITE = "#f8f5ee"
 SLATE = "#83938C"
@@ -26,7 +32,7 @@ CORAL = "#ff6b5f"
 
 
 def _font(size: int, bold: bool = True) -> ImageFont.FreeTypeFont:
-    return ImageFont.truetype(str(FONT_BOLD if bold else FONT_REGULAR), size)
+    return ImageFont.truetype(str(portable.font_path(FONT_BOLD if bold else FONT_REGULAR)), size)
 
 
 def _sha(path: Path) -> str:

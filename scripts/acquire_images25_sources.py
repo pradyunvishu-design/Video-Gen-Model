@@ -8,6 +8,7 @@ from bs4 import BeautifulSoup
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
+from pipeline import legacy_paths as portable
 EP=ROOT/'data/episodes/episode_20260908_chatgpt_images25'
 URL='https://openai.com/index/introducing-chatgpt-images-2-5/'
 FILM='https://video.twimg.com/amplify_video/2097390126577893376/vid/avc1/1920x1080/8IlFZqV8g8G39D8V.mp4'
@@ -181,7 +182,7 @@ def cards():
       ('availability','Rolling out across the product line','across all tiers','The announcement includes ChatGPT, ChatGPT Work, and Codex\non desktop, mobile, and the web. Both API models are available.'),
     ]
     rows=[]
-    def font(n,bold=False):return ImageFont.truetype('C:/Windows/Fonts/arialbd.ttf' if bold else 'C:/Windows/Fonts/arial.ttf',n)
+    def font(n,bold=False):return ImageFont.truetype(str(portable.font_path("arialbd.ttf")) if bold else str(portable.font_path("arial.ttf")),n)
     for name,title,phrase,summary in targets:
         assert phrase in source,phrase
         im=Image.new('RGB',(1920,1080),'#f7f7f2');d=ImageDraw.Draw(im)

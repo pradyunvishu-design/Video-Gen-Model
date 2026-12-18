@@ -31,7 +31,7 @@ def _project() -> EpisodeProject:
 
 def test_run_qc_accepts_exact_thirty_second_private_canary(monkeypatch, tmp_path: Path) -> None:
     monkeypatch.setattr(qc, "probe", lambda _: {
-        "format": {"duration": "30.000", "bit_rate": "4000000"},
+        "format": {"duration": str(30 + qc.NARRATION_TAIL_PADDING_SECONDS), "bit_rate": "4000000"},
         "streams": [
             {"codec_type": "video", "codec_name": "h264", "width": 1920, "height": 1080, "avg_frame_rate": "30/1", "bit_rate": "3500000"},
             {"codec_type": "audio", "codec_name": "aac"},
@@ -40,13 +40,13 @@ def test_run_qc_accepts_exact_thirty_second_private_canary(monkeypatch, tmp_path
     monkeypatch.setattr(qc, "analyze_media", lambda *_args, **_kwargs: {"passed": True, "failures": [], "warnings": []})
     report = qc.run_qc(_project(), tmp_path / "canary.mp4")
     assert report["passed"]
-    assert report["duration_seconds"] == 30.0
+    assert report["duration_seconds"] == 30.0 + qc.NARRATION_TAIL_PADDING_SECONDS
     assert report["shot_count"] == 7
 
 
 def test_run_qc_rejects_private_canary_outside_exact_runtime(monkeypatch, tmp_path: Path) -> None:
     monkeypatch.setattr(qc, "probe", lambda _: {
-        "format": {"duration": "30.200", "bit_rate": "4000000"},
+        "format": {"duration": str(30.2 + qc.NARRATION_TAIL_PADDING_SECONDS), "bit_rate": "4000000"},
         "streams": [
             {"codec_type": "video", "codec_name": "h264", "width": 1920, "height": 1080, "avg_frame_rate": "30/1", "bit_rate": "3500000"},
             {"codec_type": "audio", "codec_name": "aac"},

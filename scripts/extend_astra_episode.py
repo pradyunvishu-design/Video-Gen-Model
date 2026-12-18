@@ -2,6 +2,7 @@
 import sys, json, shutil, hashlib, re
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
 from scripts import produce_astra_episode as production
 from scripts import finish_astra_episode as finish
 from scripts.produce_astra_episode import ROOT, read, dump, sha
@@ -166,13 +167,13 @@ def repair_cards():
     fitted=ImageOps.contain(image,(1680,760),Image.Resampling.LANCZOS)
     canvas=Image.new('RGB',(1920,1080),'#080B0B')
     canvas.paste(fitted,((1920-fitted.width)//2,(1020-fitted.height)//2))
-    d=ImageDraw.Draw(canvas);font=ImageFont.truetype('C:/Windows/Fonts/arial.ttf',24)
+    d=ImageDraw.Draw(canvas);font=ImageFont.truetype(str(portable.font_path("arial.ttf")),24)
     d.text((104,1013),'OpenAI · Safety overview',font=font,fill='#CBD2CC')
     dest=EP/'cards/safety_title.png';canvas.save(dest)
     ledger=read(EP/'cards/ledger.json');ledger['safety_title'].update(crop=list(box),sha256=sha(dest),capture=str(src),path=str(dest));dump(EP/'cards/ledger.json',ledger)
     canvas=Image.new('RGB',(1920,1080),'#EEEDE6');d=ImageDraw.Draw(canvas)
     with Image.open(EP/'qa/motion_gap.jpg') as mark:canvas.paste(mark.crop((108,108,172,173)),(108,108))
-    font=lambda size:ImageFont.truetype('C:/Windows/Fonts/arial.ttf',size)
+    font=lambda size:ImageFont.truetype(str(portable.font_path("arial.ttf")),size)
     d.text((205,121),'GPT-6 Astra',font=font(32),fill='#202A29')
     d.text((110,265),'The distance between two percentages',font=font(64),fill='#202A29')
     d.text((110,430),'72.6 − 65.7 = 6.9',font=font(136),fill='#202A29')

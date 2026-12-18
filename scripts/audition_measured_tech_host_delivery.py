@@ -6,6 +6,12 @@ presented as the reference speaker or as a clone.
 """
 from __future__ import annotations
 
+if not __package__:  # Also support python path/to/script.py outside the checkout.
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
+
 import json
 import math
 import re
@@ -24,9 +30,7 @@ from scripts.rebuild_clear_voice_aligned_intro import master
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_ENV = Path(
-    r"C:\Users\kanag\Desktop\Hermes-Workspace\Youtube Automation for Magic hour\.env.worker"
-)
+DEFAULT_ENV = portable.worker_env()
 OUTPUT = ROOT / "output" / "voice_canary" / "measured_original_tech_host_v4"
 MODEL = "gemini-3.1-flash-tts-preview"
 VOICES = ("Charon", "Sadaltager", "Zubenelgenubi")

@@ -8,6 +8,12 @@ uses only their public source artwork as clearly attributed evidence cards.  It
 does not claim or record those cards as motion B-roll.
 """
 
+if not __package__:  # Also support python path/to/script.py outside the checkout.
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
+
 from collections import Counter
 import hashlib
 import json
@@ -25,10 +31,7 @@ SEGMENTS = WORK / "segments"
 NARRATION = OUT / "audio" / "narration_master.m4a"
 CAPTIONS = OUT / "captions_monochrome.ass"
 FINAL = OUT / "the_week_in_ai_2026-08-22_10min_reputable_sources_v7.mp4"
-FFMPEG = Path(
-    r"C:\Users\kanag\Desktop\Hermes-Workspace\Youtube Automation for Magic hour"
-    r"\tools\ffmpeg\bin\ffmpeg.exe"
-)
+FFMPEG = portable.tool("ffmpeg")
 
 
 def sha256(path: Path) -> str:
@@ -54,7 +57,7 @@ def render_source_card(slot: int, thumbnail: Path, channel: str) -> Path:
         return destination
     SEGMENTS.mkdir(parents=True, exist_ok=True)
     label = escape_drawtext(f"SOURCE  ·  {channel.upper()}")
-    font = "C\\:/Windows/Fonts/segoeuib.ttf"
+    font = portable.drawtext_font("segoeuib.ttf")
     # A quiet, stable treatment: blurred edge fill only for non-16:9 artwork,
     # the unmodified source artwork above it, and one restrained provenance tag.
     filters = (

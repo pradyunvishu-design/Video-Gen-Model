@@ -20,6 +20,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from pipeline import legacy_paths as portable
 from pipeline.captions import TimedWord, align_script_words
 from pipeline.render_v2 import write_concat
 
@@ -256,7 +257,7 @@ def verify_video():
     selected.append(rows[-1])
     folder=EP/'qc'; folder.mkdir(exist_ok=True)
     sheet=Image.new('RGB',(1440,math.ceil(len(selected)/3)*304),'#edeae4')
-    draw=ImageDraw.Draw(sheet); font=ImageFont.truetype('C:/Windows/Fonts/arial.ttf',18)
+    draw=ImageDraw.Draw(sheet); font=ImageFont.truetype(str(portable.font_path("arial.ttf")),18)
     for i,row in enumerate(selected):
         t=row['start']+row['duration']-.08; frame=folder/f"{row['id']}_end.jpg"
         run(['ffmpeg','-y','-v','error','-ss',str(t),'-i',str(FINAL),'-frames:v','1',str(frame)])

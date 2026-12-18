@@ -12,6 +12,7 @@ from dotenv import dotenv_values
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
+from pipeline import legacy_paths as portable
 from scripts.retime_fable_connected_delivery import EP, SOURCE_AUDIO, map_time, read, dump, run, sha
 from scripts.analyze_reference_delivery_sampled import estimate_pitch
 
@@ -49,7 +50,7 @@ def main():
         measurements.append({'pair':i+1,'candidate_time':t,'labels':labels,'median_pitch_hz':pitches,
                              'pitch_delta_semitones':12*math.log2(pitches['candidate']/pitches['source']) if all(pitches.values()) else None})
     dump(folder/'measurement_and_blinding_key.json',{'pairs':measurements,'candidate_sha256':sha(EP/'narration_zubenelgenubi.wav')})
-    env=dotenv_values(r'C:\Users\kanag\Desktop\Hermes-Workspace\Youtube Automation for Magic hour\.env.worker')
+    env=dotenv_values(portable.worker_env())
     response=requests.post('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-pro-preview:generateContent',
         headers={'x-goog-api-key':env['GEMINI_API_KEY']},json={'contents':[{'role':'user','parts':parts}],
         'generationConfig':{'responseMimeType':'application/json','temperature':.1,'maxOutputTokens':6000}},timeout=240)

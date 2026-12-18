@@ -114,7 +114,7 @@ generation, voice change, publication or production-episode replacement occurs.
 Exact successful targeted test command (from project root):
 
 ```powershell
-& 'C:/Users/kanag/AppData/Local/Programs/Python/Python312/python.exe' -m pytest tests/test_ai_labs_motion_expert.py tests/test_motion_craft_preview.py -q -p no:cacheprovider --basetemp .test_tmp/motion_craft_20260925_final
+python -m pytest tests/test_ai_labs_motion_expert.py tests/test_motion_craft_preview.py -q -p no:cacheprovider --basetemp .test_tmp/motion_craft_20260925_final
 ```
 
 Use a new `--basetemp` per run; the repository's shared `.pytest_tmp` was not

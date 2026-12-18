@@ -1,5 +1,11 @@
 from __future__ import annotations
 
+if not __package__:  # Also support python path/to/script.py outside the checkout.
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
+
 import hashlib
 import json
 import subprocess
@@ -9,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "output" / "news_weekly_20260822"
 CACHE = OUT / "render_cache_engaging_mix_v2"
 MOTION = OUT / "custom_motion_v3"
-FFMPEG = Path(r"C:\Users\kanag\Desktop\Hermes-Workspace\Youtube Automation for Magic hour\tools\ffmpeg\bin\ffmpeg.exe")
+FFMPEG = portable.tool("ffmpeg")
 FINAL = OUT / "the_week_in_ai_2026-08-22_10min_custom_motion_v3.mp4"
 NARRATION = OUT / "audio" / "narration_master.m4a"
 CAPTIONS = OUT / "captions_monochrome.ass"

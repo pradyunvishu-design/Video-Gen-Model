@@ -1,5 +1,11 @@
 from __future__ import annotations
 
+if not __package__:  # Also support python path/to/script.py outside the checkout.
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
+
 import json
 import math
 import shutil
@@ -14,8 +20,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = ROOT / "remotion" / "public" / "episode" / "claude-chips"
 OUT = ROOT / "output" / "claude_chips_8m"
 CACHE = OUT / "fast_render_cache"
-FFMPEG = ROOT / "tools" / "ffmpeg" / "bin" / "ffmpeg.exe"
-FFPROBE = ROOT / "tools" / "ffmpeg" / "bin" / "ffprobe.exe"
+FFMPEG = portable.tool("ffmpeg")
+FFPROBE = portable.tool("ffprobe")
 FPS = 30
 SHOT_SECONDS = 6
 SHOT_COUNT = 80

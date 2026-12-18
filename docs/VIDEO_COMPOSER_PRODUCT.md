@@ -1,5 +1,16 @@
 # Video Composer: Magic Hour integration preview
 
+## Runnable today
+
+The [local starter](QUICKSTART.md) accepts supplied evidence or a script and
+optional owned/licensed footage. It uses the shared script profiles, shot,
+motion and episode records to produce a private MP4 with either a supplied
+voice track per beat or opt-in Gemini narration. A separate [optional animation
+stage](ANIMATION.md) accepts a reviewed illustration and an explicit credit
+ceiling. Its local ledger is not an account-wide billing control. Its local renderer is not a
+hosted product, a discovery service or a replacement for the worker's approval
+flow. Keep the customer-facing roadmap below separate from what runs locally.
+
 ## Product direction
 
 Offer **Video Composer** as a selectable creation option inside Magic Hour. This

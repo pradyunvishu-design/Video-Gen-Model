@@ -34,8 +34,8 @@
     "true_peak_dbfs": -1.5
   },
   "auditions": {
-    "a_clearer_faster": "C:\\Youtube Automation for Magic hour\\output\\voice_canary\\young_ai_native_host_v5\\iapetus_master.wav",
-    "b_calmer_refined": "C:\\Youtube Automation for Magic hour\\output\\voice_canary\\young_ai_native_host_v5_refined\\iapetus_young_adult_master.wav"
+    "a_clearer_faster": "output/voice_canary/young_ai_native_host_v5/iapetus_master.wav",
+    "b_calmer_refined": "output/voice_canary/young_ai_native_host_v5_refined/iapetus_young_adult_master.wav"
   },
   "status": "pending human A/B approval before applying to a full episode"
 }

@@ -42,7 +42,7 @@ node scripts/native-smoke.mjs
 Source-export tests, from the project root:
 
 ```powershell
-& 'C:\Users\kanag\AppData\Local\Programs\Python\Python312\python.exe' -m pytest tests/test_source_export.py -q --basetemp='C:\Users\kanag\AppData\Local\Temp\studio-export-tests-20260920-c' -o cache_dir='C:\Users\kanag\AppData\Local\Temp\studio-pytest-cache-20260920'
+python -m pytest tests/test_source_export.py -q -o addopts= -p no:cacheprovider
 ```
 
 The first exporter-test attempt encountered an existing locked pytest temp directory; a fresh dedicated temporary directory passed all four tests. No permissions were changed. Native rendering tests exposed a removed FFmpeg option; switching to current file-loaded filter arguments was re-tested with both codecs. Browser testing exposed an overly broad development file watcher; Rust build directories are now excluded.

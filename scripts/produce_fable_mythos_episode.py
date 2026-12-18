@@ -24,6 +24,7 @@ from dotenv import dotenv_values
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from pipeline import legacy_paths as portable
 EP = ROOT / "data/episodes/episode_20260902_fable_mythos"
 LAUNCH = "https://www.anthropic.com/claude-fable-and-mythos-5-1"
 SOURCES = {
@@ -147,7 +148,7 @@ def narrate():
     if not reviewed["passed"] or reviewed["script_hash"] != hashlib.sha256((EP / "script.json").read_bytes()).hexdigest():
         raise RuntimeError("Current script has not cleared independent review")
     script = json.loads((EP / "script.json").read_text(encoding="utf-8"))
-    env = dotenv_values(r"C:\Users\kanag\Desktop\Hermes-Workspace\Youtube Automation for Magic hour\.env.worker")
+    env = dotenv_values(portable.worker_env())
     director = script.get('delivery_direction') or DIRECTOR.replace("after testing it yourself", "after researching the published release")
     key = env.get("GEMINI_API_KEY")
     model = "gemini-3.1-flash-tts-preview"
@@ -216,7 +217,7 @@ def details():
     }
     output = []
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(headless=True, executable_path=r"C:\Program Files\Google\Chrome\Application\chrome.exe")
+        browser = pw.chromium.launch(headless=True, executable_path=str(portable.browser()))
         for sid, phrases in targets.items():
             page = browser.new_page(viewport={"width":1920,"height":1080}, device_scale_factor=1)
             try:
@@ -288,7 +289,7 @@ def graphics():
       "beyond_the_chatbot":dict(kind="thumb-evidence",images=["fable-mythos/venus_new_map.png"]),
     }
     source_hash=hashlib.sha256((ROOT / "remotion/src/fable-mythos-entry.tsx").read_bytes()).hexdigest()
-    executable=ROOT / "remotion/node_modules/.bin/remotion.cmd"
+    executable=portable.remotion(ROOT / "remotion")
     def render(item):
         name, spec, still=item
         props=base|spec
@@ -301,7 +302,7 @@ def graphics():
         dump(pp,props)
         frames=EP / "motion/frames" / name
         frames.mkdir(parents=True,exist_ok=True)
-        cmd=[str(executable),"still" if still else "render","src/fable-mythos-entry.tsx","FableMythosGraphic",str(dest.resolve() if still else frames.resolve()),f"--props={pp.resolve()}","--browser-executable=C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"]
+        cmd=[str(executable),"still" if still else "render","src/fable-mythos-entry.tsx","FableMythosGraphic",str(dest.resolve() if still else frames.resolve()),f"--props={pp.resolve()}","--browser-executable=" + str(portable.browser())]
         if still:
             cmd += ["--frame=180","--image-format=png"]
         else:
@@ -419,7 +420,7 @@ def cards():
     directory=EP / 'cards'
     directory.mkdir(exist_ok=True)
     result={}
-    font=ImageFont.truetype(r'C:\Windows\Fonts\arial.ttf',23)
+    font=ImageFont.truetype(str(portable.font_path("arial.ttf")),23)
     def save(name,image,source,description,original):
         image=image.convert('RGB')
         canvas=Image.new('RGB',(1920,1080),'#F3F0E9')
@@ -576,10 +577,10 @@ def assemble():
             if row.get('editorial_filter'):
                 vf=row['editorial_filter'].replace('{source_in}',str(row['source_in']))+','+vf
             if row['kind']=='official_demo':
-                vf += ",drawtext=fontfile='C\\:/Windows/Fonts/arial.ttf':text='NASA/Goddard SVS - Magellan data (2010)':fontcolor=white:fontsize=24:box=1:boxcolor=black@0.65:boxborderw=10:x=65:y=h-65"
+                vf += f",drawtext=fontfile='{portable.drawtext_font('arial.ttf')}':text='NASA/Goddard SVS - Magellan data (2010)':fontcolor=white:fontsize=24:box=1:boxcolor=black@0.65:boxborderw=10:x=65:y=h-65"
             if row.get('source_credit'):
                 credit=re.sub(r"[^A-Za-z0-9 .|/-]",'',row['source_credit'])
-                vf += ",drawtext=fontfile='C\\:/Windows/Fonts/arial.ttf':text='"+credit+"':fontcolor=white:fontsize=23:box=1:boxcolor=black@0.70:boxborderw=9:x=w-tw-40:y=34"
+                vf += f",drawtext=fontfile='{portable.drawtext_font('arial.ttf')}':text='"+credit+"':fontcolor=white:fontsize=23:box=1:boxcolor=black@0.70:boxborderw=9:x=w-tw-40:y=34"
         cmd += ['-an','-vf',vf,'-t',str(row['duration']),'-r','30','-c:v','libx264','-preset','fast','-crf','17','-threads','2','-pix_fmt','yuv420p','-video_track_timescale','15360',str(dest)]
         run_command(cmd)
         dump(receipt,{'hash':digest})

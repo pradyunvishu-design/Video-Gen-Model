@@ -19,14 +19,14 @@ text and no stale outline. Frame snapshots do not prove subjective motion qualit
 
 ## Exact successful commands
 
-Working directory: `C:\Youtube Automation for Magic hour`.
+Working directory: repository root (activated project environment).
 
 ```powershell
-& 'C:\Users\kanag\AppData\Local\Programs\Python\Python312\python.exe' -m pytest tests/test_screen_framing.py tests/test_product_demo.py tests/test_browser_director.py tests/test_browser_director_exact_text.py tests/test_gemini_tts.py tests/test_source_export.py tests/test_tts.py tests/test_audio_qc.py -q -o addopts= -p no:cacheprovider --basetemp 'C:\Users\kanag\AppData\Local\Temp\video_quality_check_20260919d'
+python -m pytest tests/test_screen_framing.py tests/test_product_demo.py tests/test_browser_director.py tests/test_browser_director_exact_text.py tests/test_gemini_tts.py tests/test_source_export.py tests/test_tts.py tests/test_audio_qc.py -q -o addopts= -p no:cacheprovider
 
-& 'C:\Users\kanag\AppData\Local\Programs\Python\Python312\python.exe' -m compileall -q pipeline/screen_framing.py pipeline/product_demo.py pipeline/capture.py pipeline/gemini_tts.py scripts/preview_screen_framing.py
+python -m compileall -q pipeline/screen_framing.py pipeline/product_demo.py pipeline/capture.py pipeline/gemini_tts.py scripts/preview_screen_framing.py
 
-& 'C:\Users\kanag\AppData\Local\Programs\Python\Python312\python.exe' -m scripts.preview_screen_framing --output 'output/screen_framing_preview_20260919_final'
+python -m scripts.preview_screen_framing --output 'output/screen_framing_preview_20260919_final'
 
 ffmpeg -hide_banner -i 'output/screen_framing_preview_20260919_final/screen_framing_preview_1080p.mp4' -vf 'blackdetect=d=0.1:pix_th=0.10' -an -f null -
 ```

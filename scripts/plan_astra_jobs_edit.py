@@ -1,5 +1,11 @@
 """Semantic, sentence-timed Astra jobs edit; no filler or looping sources."""
 from __future__ import annotations
+if not __package__:  # Also support python path/to/script.py outside the checkout.
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
+
 import json, math, hashlib, argparse
 import subprocess
 import io
@@ -20,7 +26,7 @@ def save_png_if_changed(image,path):
 
 def normalize_screens():
     output=[];folder=EP/'normalized_screens';folder.mkdir(exist_ok=True)
-    font=ImageFont.truetype('C:/Windows/Fonts/arial.ttf',23)
+    font=ImageFont.truetype(str(portable.font_path("arial.ttf")),23)
     for item in read(EP/'media/product_screens.json'):
         raw=Image.open(item['path']).convert('RGB')
         # Genuine full UI: trim only the surrounding launch-page green matte.
@@ -45,7 +51,7 @@ def focused_screens():
         native=[round((region[0]-ox)/scale+crop[0]),round((region[1]-oy)/scale+crop[1]),round((region[2]-ox)/scale+crop[0]),round((region[3]-oy)/scale+crop[1])]
         detail=raw.crop(native);detail.thumbnail((1810,950),Image.Resampling.LANCZOS)
         frame=Image.new('RGB',(1920,1080),'#F2F1ED');frame.paste(detail,((1920-detail.width)//2,(1010-detail.height)//2))
-        draw=ImageDraw.Draw(frame);font=ImageFont.truetype('C:/Windows/Fonts/arial.ttf',23)
+        draw=ImageDraw.Draw(frame);font=ImageFont.truetype(str(portable.font_path("arial.ttf")),23)
         draw.text((52,1028),'Source — OpenAI | Official example',font=font,fill='#41413c')
         path=EP/'normalized_screens'/f'{ident}_focus.png';save_png_if_changed(frame,path)
         results.append({'id':ident+'_focus','canonical_asset_id':'screen_'+ident,'path':str(path),'sha256':sha(path),'source_path':source['path'],'source_sha256':source['sha256'],'native_crop_xyxy':native,'source_url':source['announcement_url'],'method':'Locked crop from original3840px source, not retyped or generated','repetition_policy':'Counts as the second use of the same canonical product screenshot'})
@@ -109,7 +115,7 @@ EDITORIAL={
 def editorial_assets():
     """Three authored states per relationship: establish, reveal, settle."""
     folder=EP/'edit/editorial';folder.mkdir(parents=True,exist_ok=True)
-    fonts={k:ImageFont.truetype('C:/Windows/Fonts/'+name,size) for k,name,size in [('head','arialbd.ttf',65),('body','arial.ttf',49),('small','arial.ttf',26),('large','arialbd.ttf',81)]}
+    fonts={k:ImageFont.truetype(str(portable.font_path(name)),size) for k,name,size in [('head','arialbd.ttf',65),('body','arial.ttf',49),('small','arial.ttf',26),('large','arialbd.ttf',81)]}
     result=[];jobs=[]
     for name,(kind,title,left,right,foot) in EDITORIAL.items():
         states=[]
@@ -121,7 +127,7 @@ def editorial_assets():
                 d.rectangle((200,350,1250,780),outline=ink,width=3)
                 d.text((250,420),'Proposed answer',font=fonts['large'],fill=ink)
                 if phase>0:d.text((260,650),'A confident conclusion',font=fonts['body'],fill=muted)
-                if phase>1:d.text((1410,470),'?',font=ImageFont.truetype('C:/Windows/Fonts/arialbd.ttf',190),fill=accent)
+                if phase>1:d.text((1410,470),'?',font=ImageFont.truetype(str(portable.font_path("arialbd.ttf")),190),fill=accent)
             elif name=='assistant_b':
                 d.text((170,360),'Proposed answer',font=fonts['large'],fill=ink)
                 if phase>0:

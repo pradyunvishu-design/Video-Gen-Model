@@ -47,6 +47,10 @@ def test_reddit_falls_back_to_public_rss(monkeypatch):
     def fake_get(url, **_kwargs):
         return FakeResponse(403) if url.endswith("raw_json=1") else FakeResponse(200, atom)
 
+    # Keep the static fixture inside the real recency window regardless of today's date.
+    from datetime import datetime
+    now = datetime.fromisoformat("2026-08-06T10:01:00+00:00").timestamp()
+    monkeypatch.setattr(ingest.time, "time", lambda: now)
     monkeypatch.setattr(ingest, "SUBREDDITS", ["comfyui"])
     monkeypatch.setattr(ingest.time, "sleep", lambda _seconds: None)
     monkeypatch.setattr(ingest.requests, "get", fake_get)

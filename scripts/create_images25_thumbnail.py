@@ -1,4 +1,10 @@
 """User-directed partial-blur reveal from an authentic launch example."""
+if not __package__:  # Also support python path/to/script.py outside the checkout.
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
+
 from pathlib import Path
 import json,hashlib
 from PIL import Image,ImageOps,ImageFilter,ImageDraw,ImageFont
@@ -10,7 +16,7 @@ def main():
     from playwright.sync_api import sync_playwright
     logo=ROOT/'remotion/public/brands/openai.svg'
     with sync_playwright() as p:
-        b=p.chromium.launch(executable_path='C:/Program Files/Google/Chrome/Application/chrome.exe',headless=True)
+        b=p.chromium.launch(executable_path=str(portable.browser()),headless=True)
         page=b.new_page(viewport={'width':300,'height':304},device_scale_factor=2)
         page.set_content('<style>body{margin:0;background:#f4f3ef}svg{width:300px;height:304px}</style>'+logo.read_text())
         page.screenshot(path=str(OUT/'official_logo.png'));b.close()
@@ -26,7 +32,7 @@ def main():
     draw.rectangle((863,45,1890,1042),fill='#151918');canvas.paste(photo,(870,52))
     logoim=Image.open(OUT/'official_logo.png').convert('RGB');logoim.thumbnail((190,194),Image.Resampling.LANCZOS);canvas.paste(logoim,(70,70))
     draw=ImageDraw.Draw(canvas)
-    font=lambda size:ImageFont.truetype('C:/Windows/Fonts/arialbd.ttf',size)
+    font=lambda size:ImageFont.truetype(str(portable.font_path("arialbd.ttf")),size)
     draw.text((77,314),'IT CAN DO',font=font(116),fill='#171b19')
     draw.text((65,436),'WHAT?',font=font(200),fill='#171b19')
     draw.text((81,695),'ChatGPT Images 2.5',font=font(46),fill='#45504c')

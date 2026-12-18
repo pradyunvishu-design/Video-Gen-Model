@@ -1,3 +1,9 @@
+if not __package__:  # Also support python path/to/script.py outside the checkout.
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
+
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -15,7 +21,7 @@ def face(size: int, bold: bool = False, display: bool = False):
         name = "georgiab.ttf" if bold else "georgia.ttf"
     else:
         name = "segoeuib.ttf" if bold else "segoeui.ttf"
-    return ImageFont.truetype(str(Path(r"C:\Windows\Fonts") / name), size)
+    return ImageFont.truetype(str(portable.font_path(name)), size)
 
 
 def paste_logo(canvas: Image.Image, name: str, center: tuple[int, int], size: int) -> None:

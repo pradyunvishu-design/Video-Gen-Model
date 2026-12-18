@@ -7,10 +7,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from pipeline import legacy_paths as portable
 
 from pipeline import audio_qc
 
-audio_qc.FFMPEG = str(Path(r"C:\Users\kanag\Desktop\Hermes-Workspace\Youtube Automation for Magic hour\tools\ffmpeg\bin\ffmpeg.exe"))
+audio_qc.FFMPEG = str(portable.tool("ffmpeg"))
 
 
 OUT = ROOT / "output" / "news_weekly_20260822"

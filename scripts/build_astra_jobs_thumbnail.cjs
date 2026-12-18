@@ -1,7 +1,8 @@
 const fs=require('fs'),path=require('path'),crypto=require('crypto');
-const sharp=require('C:/Users/kanag/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/sharp');
-const root='C:/Youtube Automation for Magic hour',out=path.join(root,'data/episodes/episode_20260919_astra_jobs/thumbnails');
-const plate='C:/Users/kanag/.codex/generated_images/019fce76-235c-7bb2-b1bc-a81e9a2e52db/exec-7e0377bf-9803-42ae-845e-69a36bff3391.png';
+const sharp = require('sharp');  // Existing local dependency; no auto-install.
+const root = path.resolve(__dirname, '..'),out=path.join(root,'data/episodes/episode_20260919_astra_jobs/thumbnails');
+const plate = path.resolve(root, process.env.VIDEO_ASTRA_PLATE || 'local-inputs/astra/plate.png');
+if (!fs.existsSync(plate)) throw new Error('Set VIDEO_ASTRA_PLATE to your approved local source image.');
 const logo=path.join(root,'remotion/public/brands/openai.svg');
 (async()=>{fs.mkdirSync(out,{recursive:true});fs.copyFileSync(plate,path.join(out,'jobs_space_plate.png'));
  const bg=await sharp(plate).resize(1920,1080,{fit:'cover'}).toBuffer();

@@ -244,6 +244,9 @@ def test_sentence_rhythm_repair_changes_boundaries_but_preserves_factual_tokens(
 
 def test_question_repair_uses_existing_words_and_only_changes_punctuation():
     script = _script()
+    # This branch repairs too FEW questions. The shared dummy script contains 24.
+    for beat in script.beats:
+        beat.narration = beat.narration.replace("?", ".")
     script.beats[0].narration = "The real question is which documented result survives the production limit."
 
     repaired = fidelity_loop._punctuation_only_question_repair(script)

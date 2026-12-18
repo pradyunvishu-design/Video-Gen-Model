@@ -1,5 +1,11 @@
 """Frame-exact, resumable source-led edit for the Images 2.5 episode."""
 from __future__ import annotations
+if not __package__:  # Also support python path/to/script.py outside the checkout.
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
+
 import argparse, hashlib, json, math, subprocess
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -53,7 +59,7 @@ def shot(row):
     filters=['scale=1920:1080:force_original_aspect_ratio=decrease:flags=lanczos','pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=0xF4F3EF','fps=30','setsar=1','format=yuv420p']
     # Sole source identification: no content-type badges, headers or subtitles.
     if row['kind']=='video':
-        filters.append("drawtext=fontfile='C\\:/Windows/Fonts/arial.ttf':text='Source — OpenAI':fontsize=23:fontcolor=white:shadowcolor=black:shadowx=1:shadowy=1:box=1:boxcolor=black@0.45:boxborderw=8:x=52:y=h-55")
+        filters.append(f"drawtext=fontfile='{portable.drawtext_font('arial.ttf')}':text='Source — OpenAI':fontsize=23:fontcolor=white:shadowcolor=black:shadowx=1:shadowy=1:box=1:boxcolor=black@0.45:boxborderw=8:x=52:y=h-55")
     command+=['-an','-frames:v',str(row['frames']),'-vf',','.join(filters),'-c:v','libx264','-preset','veryfast','-crf','18','-threads','2','-color_range','tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',str(dest)]
     run(command)
     exported=probe(dest);stream=next(s for s in exported['streams'] if s['codec_type']=='video')
@@ -85,7 +91,7 @@ def render(segments_only=False):
 def contacts():
     from PIL import Image,ImageDraw,ImageFont
     rows=read(EP/'edit_plan.json');folder=OUT/'review';folder.mkdir(exist_ok=True,parents=True)
-    font=ImageFont.truetype('C:/Windows/Fonts/arial.ttf',18)
+    font=ImageFont.truetype(str(portable.font_path("arial.ttf")),18)
     for page in range(math.ceil(len(rows)/12)):
         canvas=Image.new('RGB',(1440,1008),'#222222');draw=ImageDraw.Draw(canvas)
         for j,row in enumerate(rows[page*12:(page+1)*12]):

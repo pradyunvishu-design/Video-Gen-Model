@@ -1,0 +1,5 @@
+# Local explainer path. Does not require the worker, browsers, ASR or Node.
+Pillow>=10.4,<14
+pydantic>=2.8,<3
+python-dotenv>=1.0,<2
+requests>=2.31,<3

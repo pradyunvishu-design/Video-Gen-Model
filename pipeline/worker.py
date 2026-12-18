@@ -25,7 +25,7 @@ from .ai_labs_motion_expert import (
     motion_expert_run_path,
     motion_expert_status,
 )
-from .config import EPISODE_DATA_DIR, JOB_DB_PATH, REMOTION_DIR, WORKER_API_TOKEN, WORKER_PUBLIC_BASE_URL
+from .config import EPISODE_DATA_DIR, JOB_DB_PATH, PROJECT_ROOT, REMOTION_DIR, WORKER_API_TOKEN, WORKER_PUBLIC_BASE_URL
 from .editorial_motion_system import render_editorial_spec, validate_editorial_spec, write_editorial_spec
 from .fidelity_loop import (
     build_fidelity_reference_profile, fidelity_run_path, fidelity_status,
@@ -68,10 +68,16 @@ class JobRequest(BaseModel):
     idempotency_key: str | None = None
 
 
-def authenticate(authorization: str = Header(default="")) -> None:
-    if not WORKER_API_TOKEN or WORKER_API_TOKEN == "change-me":
+def _require_worker_token() -> None:
+    if len(WORKER_API_TOKEN.strip()) < 16 or WORKER_API_TOKEN.strip().lower().startswith(
+        ("change-me", "change_me", "replace", "your-", "your_", "paste_", "...", "<", "redacted")
+    ):
         raise HTTPException(503, "WORKER_API_TOKEN is not configured")
-    if authorization != f"Bearer {WORKER_API_TOKEN}":
+
+
+def authenticate(authorization: str = Header(default="")) -> None:
+    _require_worker_token()
+    if not secrets.compare_digest(authorization.encode(), f"Bearer {WORKER_API_TOKEN}".encode()):
         raise HTTPException(401, "invalid worker token")
 
 
@@ -83,6 +89,7 @@ def _job_key(request: JobRequest) -> str:
 
 
 def _artifact_signature(episode_id: str, name: str, expires: int) -> str:
+    _require_worker_token()
     payload = f"{episode_id}:{name}:{expires}".encode()
     return hmac.new(WORKER_API_TOKEN.encode(), payload, hashlib.sha256).hexdigest()
 
@@ -627,6 +634,12 @@ def health() -> dict:
     return {"status": "ok", "version": app.version}
 
 
+@app.get("/ready/auth", dependencies=[Depends(authenticate)])
+def auth_ready() -> dict:
+    """Only confirms the configured bearer works. Does not contact providers."""
+    return {"auth": "ready"}
+
+
 @app.post("/jobs", dependencies=[Depends(authenticate)])
 def create_job(request: JobRequest) -> dict:
     if request.stage not in SUPPORTED_STAGES:
@@ -699,7 +712,8 @@ def get_artifact(
     expires: int | None = Query(default=None),
     signature: str = Query(default=""),
 ):
-    bearer_ok = bool(WORKER_API_TOKEN and authorization == f"Bearer {WORKER_API_TOKEN}")
+    _require_worker_token()
+    bearer_ok = secrets.compare_digest(authorization.encode(), f"Bearer {WORKER_API_TOKEN}".encode())
     signed_ok = bool(
         expires
         and expires >= int(time.time())
@@ -708,6 +722,8 @@ def get_artifact(
     if not bearer_ok and not signed_ok:
         raise HTTPException(401, "valid bearer authorization or unexpired signed link required")
     project_dir = (EPISODE_DATA_DIR / episode_id).resolve()
+    if project_dir.parent != EPISODE_DATA_DIR.resolve():
+        raise HTTPException(404, "episode not found")
     try:
         project = load_project(project_dir)
     except (FileNotFoundError, ValueError):
@@ -715,10 +731,18 @@ def get_artifact(
     raw = project.artifacts.get(name)
     if not raw or raw.startswith("["):
         raise HTTPException(404, "artifact not found or is a collection")
-    artifact = Path(raw).resolve()
-    if project_dir not in artifact.parents or not artifact.is_file():
+    # Historical manifests may be episode- or repository-relative. Neither
+    # interpretation can use the server cwd, escape, or shadow another file.
+    rel = Path(raw)
+    roots = (project_dir,) if rel.is_absolute() else (project_dir, PROJECT_ROOT)
+    try:
+        candidates = {(base / rel).resolve() for base in roots}
+        matches = [path for path in candidates if project_dir in path.parents and path.is_file()]
+    except (OSError, RuntimeError, ValueError):
+        raise HTTPException(404, "artifact is unavailable") from None
+    if len(matches) != 1 or ".." in rel.parts:
         raise HTTPException(404, "artifact is unavailable")
-    return FileResponse(artifact)
+    return FileResponse(matches[0])
 
 
 _composition_schedule_lock = Lock()

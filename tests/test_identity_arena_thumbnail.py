@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+
+import pytest
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -64,7 +66,10 @@ def test_visual_anchor_detection_snaps_black_and_white_blank_panels() -> None:
 
 def test_buzz_brief_uses_curated_full_frame_plates() -> None:
     root = Path(__file__).resolve().parents[1]
-    brief = json.loads((root / "config" / "thumbnail_brief.buzz_workspace.json").read_text(encoding="utf-8"))
+    path = root / "config" / "thumbnail_brief.buzz_workspace.json"
+    if not path.is_file():
+        pytest.skip("requires the private thumbnail brief and plates")
+    brief = json.loads(path.read_text(encoding="utf-8"))
     assert brief["background_mode"] == "curated_identity_plates"
     assert len(brief["identity_plates"]) == 4
     for item in brief["identity_plates"]:

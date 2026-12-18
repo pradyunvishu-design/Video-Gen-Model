@@ -1,5 +1,11 @@
 """Original silent Astra work explainer scenes. Reuses the existing Remotion render contract."""
 from __future__ import annotations
+if not __package__:  # Also support python path/to/script.py outside the checkout.
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
+
 import argparse, concurrent.futures, hashlib, json, shutil, subprocess, time
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
@@ -23,7 +29,7 @@ def render(name,stills=False):
  logo=ROOT/'remotion/public/brands/openai.svg'
  if not (assets/'brands/openai.svg').exists():shutil.copy2(logo,assets/'brands/openai.svg')
  sig=hashlib.sha256(SOURCE.read_bytes()+Path(__file__).read_bytes()+logo.read_bytes()+json.dumps(props,sort_keys=True).encode()).hexdigest()
- cmd=[ROOT/'remotion/node_modules/.bin/remotion.cmd'];base=['src/astra-jobs-entry.tsx','AstraJobsGraphic',f'--public-dir={assets}',f'--props={pp}','--browser-executable=C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe']
+ cmd=[portable.remotion(ROOT / "remotion")];base=['src/astra-jobs-entry.tsx','AstraJobsGraphic',f'--public-dir={assets}',f'--props={pp}',"--browser-executable=" + str(portable.browser())]
  if stills:
   for label,frame in [('opening',0),('developing',126),('settled',270),('exit',359)]:
    run(cmd+['still']+base+[OUT/f'{name}_{label}.png',f'--frame={frame}','--image-format=png'],cwd=ROOT/'remotion')

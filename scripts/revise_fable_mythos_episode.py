@@ -11,6 +11,7 @@ from dotenv import dotenv_values
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from pipeline import legacy_paths as portable
 from scripts import produce_fable_mythos_episode as base
 ORIGINAL = base.EP
 REV = ROOT/'data/episodes/episode_20260902_fable_mythos_v2'
@@ -81,7 +82,7 @@ def intro_voice():
     from pipeline.render_v2 import run_command,duration
     from pipeline.captions import transcribe_words
     from pipeline.audio_qc import review_narration
-    env=dotenv_values(r'C:\Users\kanag\Desktop\Hermes-Workspace\Youtube Automation for Magic hour\.env.worker')
+    env=dotenv_values(portable.worker_env())
     text='\n\n'.join(INTRO)
     raw=REV/'audio/younger_intro_raw.wav'
     clean=REV/'audio/younger_intro_master.wav'
@@ -138,7 +139,7 @@ def inspect_clips():
     target.mkdir(exist_ok=True)
     sheet=Image.new('RGB',(1280,len(files)*265),'#efeee8')
     draw=ImageDraw.Draw(sheet)
-    font=ImageFont.truetype('C:/Windows/Fonts/arial.ttf',17)
+    font=ImageFont.truetype(str(portable.font_path("arial.ttf")),17)
     for i,file in enumerate(files):
         ledger=json.loads((file.parent/'rights_ledger.json').read_text(encoding='utf-8'))
         duration=ledger['end_seconds']-ledger['start_seconds']

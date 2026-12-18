@@ -1,5 +1,11 @@
 from __future__ import annotations
 
+if not __package__:  # Also support python path/to/script.py outside the checkout.
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
+
 import io
 import json
 import math
@@ -15,15 +21,15 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE_ROOT = Path(r"C:\Users\kanag\Desktop\Hermes-Workspace\Youtube Automation for Magic hour")
+SOURCE_ROOT = portable.configured("VIDEO_ARCHIVE_ROOT", ROOT)
 SOURCE_V2 = SOURCE_ROOT / "output" / "claude_chips_8m_v2"
 SOURCE_V1 = SOURCE_ROOT / "output" / "claude_chips_8m"
 SOURCE_PUBLIC = SOURCE_ROOT / "remotion" / "public" / "episode" / "claude-chips-v2"
 THUMB_SOURCE = SOURCE_ROOT / "output" / "thumbnails" / "viral_topics_aug_2026" / "sources"
 OUT = ROOT / "output" / "claude_chips_8m_v3"
 CACHE = OUT / "cut_v3_cache"
-FFMPEG = SOURCE_ROOT / "tools" / "ffmpeg" / "bin" / "ffmpeg.exe"
-FFPROBE = SOURCE_ROOT / "tools" / "ffmpeg" / "bin" / "ffprobe.exe"
+FFMPEG = portable.tool("ffmpeg")
+FFPROBE = portable.tool("ffprobe")
 
 WIDTH, HEIGHT, FPS = 1920, 1080, 30
 BROLL_SECONDS = 8

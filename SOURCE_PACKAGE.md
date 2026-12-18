@@ -27,13 +27,19 @@ The original working project and all private production artifacts stay on the
 owner's computer. This separate checkout preserves the destination repository's
 history and contains only the reviewed export.
 
-## Local setup
+## Local video setup
+
+Start with [the local starter](docs/QUICKSTART.md). It has its own small
+requirements list, an offline example and opt-in provider modes. It does not
+need the worker, n8n, Node, a browser or private production data.
+
+## Optional full production stack
 
 1. Use Python 3.12+ and Node.js. Install FFmpeg and make `ffmpeg`/`ffprobe` available.
 2. Create a virtual environment and install `requirements-dev.txt`.
 3. Install the Playwright Chromium browser with `python -m playwright install chromium`.
 4. In `remotion`, run `npm ci` to install its pinned dependencies.
-5. Copy `.env.example` to `.env` and enter your own keys. Never commit that file.
+5. Merge only needed entries from `.env.example` into a private `.env`. Never commit that file.
    Use `.env.worker.example` for worker deployment settings. Start with a private
    local worker and a long random `WORKER_API_TOKEN`; do not expose it unprotected.
 6. Configure your own approved narrator and licensed assets. Public brand logos
@@ -64,10 +70,34 @@ its implementation is not copied into this public repository. Do not infer reuse
 permission from a catalog entry. Remotion company-use terms and every media asset's
 rights require their own review. No blanket license is assigned to third-party work.
 
-## Verification and export record
+## Make a small review ZIP
 
-`SOURCE_EXPORT_MANIFEST.json` records exported paths, hashes, exclusions, and n8n
-sanitization. The export checks provider-key patterns and exact known local secret
+From this directory with Python 3.12+, no access keys or install needed:
+
+```sh
+python scripts/package_starter.py video-pipeline.zip
+```
+
+This creates a new file, never overwrites one, and prints its SHA-256. It
+uses a fixed list of reviewed code, examples, tests and documentation. It
+synthesizes a blank environment template instead of inspecting a developer's
+environment. It does **not** export the worker, private projects, media,
+research, chat notes or credentials. Inspect changes to allowlisted files
+and open the ZIP yourself before sharing. Pattern checks cannot detect all
+sensitive data. Do not zip an entire working directory.
+
+Before handoff, run `python scripts/verify_starter.py video-pipeline.zip`
+on your **trusted build only**. This requires the starter runtime and FFmpeg,
+checks an independently reviewed inventory and empty template, and runs the
+extracted offline commands with an isolated interpreter and no provider keys.
+It does not install anything or verify service access.
+
+## Historical export record
+
+`SOURCE_EXPORT_MANIFEST.json` records a historical source export, not the
+current starter or current checkout's checksums. The legacy bulk export tool
+was built for a reviewed source snapshot and scans broad directories,
+including research. Do **not** use it to share a private workspace. The export checks provider-key patterns and exact known local secret
 values without printing them. This is a focused safety check, not a guarantee that
 every possible sensitive identifier is detectable.
 

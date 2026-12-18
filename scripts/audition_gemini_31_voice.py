@@ -1,6 +1,12 @@
 """Render short original Gemini 3.1 TTS auditions without logging credentials."""
 from __future__ import annotations
 
+if not __package__:  # Also support python path/to/script.py outside the checkout.
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
+
 import argparse
 import json
 from concurrent.futures import ThreadPoolExecutor
@@ -13,9 +19,7 @@ from pipeline.render_v2 import duration
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_ENV = Path(
-    r"C:\Users\kanag\Desktop\Hermes-Workspace\Youtube Automation for Magic hour\.env.worker"
-)
+DEFAULT_ENV = portable.worker_env()
 MODEL = "gemini-3.1-flash-tts-preview"
 VOICES = ("Achird", "Sulafat", "Zubenelgenubi")
 TEXT = (

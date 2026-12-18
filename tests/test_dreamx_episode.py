@@ -36,6 +36,7 @@ class DreamXEpisodeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             duration_fit_factor(480, 0)
 
+    @unittest.skipUnless((EP / "script.json").is_file(), "requires the private episode, not in source exports")
     def test_script_is_reviewed_and_evidence_mapped(self):
         script=read(EP/'script.json')
         review=read(EP/'script_review.json')

@@ -17,6 +17,7 @@ from dotenv import dotenv_values
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from pipeline import legacy_paths as portable
 
 from pipeline.gemini_tts import GeminiTTSClient
 
@@ -26,12 +27,8 @@ WORK = EPISODE / "revisions/intro_hook_v5"
 SOURCE = EPISODE / "Claude_Fable_Mythos_Explained_1080p_no_music_1487390023.mp4"
 NARRATION_SOURCE = EPISODE / "narration_zubenelgenubi.wav"
 ANTHROPIC_OPEN = EPISODE / "revisions/anthropic_intro_2s_fast.mp4"
-MUSIC_SOURCE = Path(
-    r"C:\Users\kanag\Downloads\YTDown.com_YouTube_songs-to-retire-your-parents-to-playlist_Media_G5FmN1B7-TU_001_1080p.mp4"
-)
-ENV_FILE = Path(
-    r"C:\Users\kanag\Desktop\Hermes-Workspace\Youtube Automation for Magic hour\.env.worker"
-)
+MUSIC_SOURCE = portable.asset("VIDEO_FABLE_MUSIC", "fable/music.mp4")
+ENV_FILE = portable.worker_env()
 FINAL = EPISODE / "Claude_Fable_Mythos_Explained_1080p_publish_review_intro_v5.mp4"
 
 HOOK = (
@@ -137,12 +134,12 @@ def render_roadmap(seconds: float) -> Path:
     expected = round(roadmap_seconds * 30)
     frames.mkdir(parents=True, exist_ok=True)
     if len(list(frames.glob("*.png"))) != expected:
-        remotion = ROOT / "remotion/node_modules/.bin/remotion.cmd"
+        remotion = portable.remotion(ROOT / "remotion")
         run(
             [
                 str(remotion), "render", "src/fable-mythos-entry.tsx", "FableMythosGraphic", str(frames.resolve()),
                 f"--props={props_path.resolve()}",
-                r"--browser-executable=C:\Program Files\Google\Chrome\Application\chrome.exe",
+                "--browser-executable=" + str(portable.browser()),
                 "--sequence", "--image-format=png", "--concurrency=3", "--muted",
             ],
             cwd=ROOT / "remotion",

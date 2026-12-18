@@ -1,8 +1,13 @@
 """Artifact checks and a non-publishing review package for the Fable episode."""
 from __future__ import annotations
+if not __package__:  # Also support python path/to/script.py outside the checkout.
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
+
 import collections
 import hashlib
-import importlib.util
 import json
 from pathlib import Path
 import re
@@ -28,6 +33,7 @@ def save(path, value):
 
 
 def main():
+    portable.thumbnail_validator()
     video = EP / 'Claude_Fable_51_and_Mythos_1080p.mp4'
     narration = json.loads((EP / 'narration.json').read_text())
     shots = json.loads((EP / 'storyboard.json').read_text())
@@ -76,7 +82,7 @@ def main():
     samples = sorted(set([.05, 2, 8, duration - 1] + [x['start'] + min(3.5, x['duration'] / 2) for x in shots if x['kind'] == 'motion_graphic'] + [x['start'] + 9 for x in narration['chapters']]))
     sheet = Image.new('RGB', (1280, ((len(samples)+2)//3)*264), '#f3f0e9')
     draw = ImageDraw.Draw(sheet)
-    font = ImageFont.truetype('C:/Windows/Fonts/arial.ttf', 17)
+    font = ImageFont.truetype(str(portable.font_path("arial.ttf")), 17)
     for i, second in enumerate(samples):
         path = qcdir / f'frame_{i:02d}.png'
         run(['ffmpeg', '-y', '-v', 'error', '-ss', str(second), '-i', str(video), '-frames:v', '1', str(path)])
@@ -87,24 +93,17 @@ def main():
         draw.text((x+8, y+239), f'{int(second)//60:02}:{int(second)%60:02}', fill='#202820', font=font)
     sheet.save(qcdir / 'contact_sheet.jpg', quality=92)
 
-    validator = Path('C:/Users/kanag/.codex/skills/generate-tech-news-thumbnails/scripts/validate_thumbnail.py')
-    spec = importlib.util.spec_from_file_location('thumb_validator', validator)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
     thumbs = [p for p in (EP/'thumbnails').glob('*.png') if not any(t in p.stem for t in ('_preview', '_grayscale','_master'))]
     brand = EP/'media/brand/Claude Spark - Clay.png'
     manifest = {'represented_companies':['anthropic'], 'resolved_brand_assets':[{'key':'anthropic','asset_path':str(brand),'official_source_url':'https://www.anthropic.com/press-kit','generated':False}], 'candidates':[{'path':str(p),'brand_placements':[{'key':'anthropic'}]} for p in thumbs]}
     save(EP/'thumbnails/brand_manifest.json', manifest)
-    thumb_qc = []
-    for path in thumbs:
-        result = mod.validate(path, 2_000_000)
-        result['brand'] = mod.validate_brand_manifest(path, EP/'thumbnails/brand_manifest.json', require_brand=True)
-        result['passed'] = result['passed'] and all(result['brand']['checks'].values())
-        thumb_qc.append(result)
+    if not thumbs:
+        raise RuntimeError("No brand thumbnails available for validation.")
+    thumb_qc = [portable.validate_thumbnail(path, EP / "thumbnails/brand_manifest.json") for path in thumbs]
     generated_thumb = EP/'thumbnails/Claude_Fable_Mythos_Thumbnail.jpg'
-    generated_result = mod.validate(generated_thumb, 2_000_000)
+    generated_result = portable.validate_thumbnail(generated_thumb)
     generated_result['brand_note'] = 'Generated sculptural interpretation of the official reference, not an unmodified brand asset; no claim of official endorsement.'
-    generated_result['manual_review'] = 'Text, metaphor, brand recognition and phone-size hierarchy checked visually.'
+    generated_result['manual_review'] = 'Required separately: brand, metaphor and phone-size hierarchy.'
     thumb_qc.append(generated_result)
     save(EP/'thumbnails/qc.json', thumb_qc)
     checks['thumbnails_technical_qc'] = all(x['passed'] for x in thumb_qc)

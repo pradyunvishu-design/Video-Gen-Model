@@ -1,21 +1,26 @@
 """Render the reusable, locked-camera MiniMax H3 motion-graphics pack."""
 from __future__ import annotations
 
+if not __package__:  # Also support python path/to/script.py outside the checkout.
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
+
 import hashlib
 import json
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from pipeline.config import LOCAL_FFMPEG_BIN, PROJECT_ROOT
+from pipeline.config import PROJECT_ROOT
 
 
 RUN_DIR = PROJECT_ROOT / "output" / "minimax_h3_10m"
 EPISODE_PATH = PROJECT_ROOT / "remotion" / "public" / "episode" / "h3-10m" / "episode.json"
 REMOTION_DIR = PROJECT_ROOT / "remotion"
 PACK_DIR = RUN_DIR / "motion_pack"
-FFMPEG = str(LOCAL_FFMPEG_BIN / "ffmpeg.exe")
-REMOTION = REMOTION_DIR / "node_modules" / ".bin" / "remotion.cmd"
+FFMPEG = str(portable.tool("ffmpeg"))
 SCENE_SECONDS = 5
 
 
@@ -72,8 +77,7 @@ def digest(value: object) -> str:
 
 
 def main() -> None:
-    if not REMOTION.is_file():
-        raise FileNotFoundError(f"Remotion executable not found: {REMOTION}")
+    remotion_cli = portable.remotion(REMOTION_DIR)
     episode = json.loads(EPISODE_PATH.read_text(encoding="utf-8"))
     first_by_purpose: dict[str, dict] = {}
     for beat in episode["beats"]:
@@ -107,8 +111,8 @@ def main() -> None:
 
     if not pack_path.is_file() or pack_path.stat().st_size < 500_000:
         run([
-            str(REMOTION), "render", "src/index.ts", "MiniMaxH3MotionPack1080", str(pack_path),
-            f"--props={props_path}", "--codec=h264", "--crf=16", "--pixel-format=yuv420p",
+            str(remotion_cli), "render", "src/index.ts", "MiniMaxH3MotionPack1080", str(pack_path),
+            f"--props={props_path}", f"--browser-executable={portable.browser()}", "--codec=h264", "--crf=16", "--pixel-format=yuv420p",
             "--color-space=bt709", "--image-format=png", "--concurrency=6",
         ], cwd=REMOTION_DIR)
 

@@ -42,6 +42,6 @@
     "model": "gemini-3.1-flash-tts-preview",
     "voice": "Zubenelgenubi",
     "status": "best measured delivery of tested original presets, pending human listening approval",
-    "canary": "C:\\Youtube Automation for Magic hour\\output\\voice_canary\\measured_original_tech_host_v4_round2\\zubenelgenubi_connected_master.wav"
+    "canary": "output/voice_canary/measured_original_tech_host_v4_round2/zubenelgenubi_connected_master.wav"
   }
 }

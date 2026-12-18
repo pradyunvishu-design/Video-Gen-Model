@@ -2,11 +2,26 @@
 import os
 from pathlib import Path
 
-from dotenv import load_dotenv
+import warnings
+
+from dotenv import dotenv_values, load_dotenv
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(PROJECT_ROOT / ".env")
-load_dotenv(PROJECT_ROOT / ".env.worker")
+# Preserve the legacy order, including explicit blanks. Warn without exposing values
+# or silently activating a different provider credential in shared checkouts.
+_worker_env = PROJECT_ROOT / ".env.worker"
+if _worker_env.is_file() and os.getenv("PYTHON_DOTENV_DISABLED", "").casefold() not in {
+        "1", "true", "t", "yes", "y"}:
+    _fallback = dotenv_values(_worker_env, interpolate=False)
+    for _name in ("GEMINI_API_KEY", "OPENROUTER_API_KEY", "MAGIC_HOUR_API_KEY",
+                  "OPENAI_API_KEY", "YOUTUBE_API_KEY", "WORKER_API_TOKEN"):
+        if _name in os.environ and not os.environ[_name].strip() and (_fallback.get(_name) or "").strip():
+            warnings.warn(f"Blank {_name} in the environment or .env shadows .env.worker. "
+                          "Review the configuration before use; worker precedence has not changed.",
+                          RuntimeWarning, stacklevel=2)
+    del _fallback
+load_dotenv(_worker_env)
 
 # Prefer the reproducible workspace-local Windows build installed by
 # scripts/install-ffmpeg-local.ps1, while Docker/Linux continues using PATH.
@@ -89,7 +104,7 @@ RESEARCH_PARALLELISM = max(1, int(os.getenv("RESEARCH_PARALLELISM", "8")))
 NARRATION_PARALLELISM = max(1, int(os.getenv("NARRATION_PARALLELISM", "3")))
 FFMPEG_PRESET = os.getenv("FFMPEG_PRESET", "fast")
 FFMPEG_THREADS_PER_JOB = max(1, int(os.getenv("FFMPEG_THREADS_PER_JOB", "2")))
-WORKER_API_TOKEN = os.getenv("WORKER_API_TOKEN", "change-me")
+WORKER_API_TOKEN = os.getenv("WORKER_API_TOKEN", "").strip()
 WORKER_PUBLIC_BASE_URL = os.getenv("WORKER_PUBLIC_BASE_URL", "http://localhost:8080")
 EPISODE_DATA_DIR = Path(os.getenv("EPISODE_DATA_DIR", str(PROJECT_ROOT / "data" / "episodes")))
 JOB_DB_PATH = Path(os.getenv("JOB_DB_PATH", str(PROJECT_ROOT / "data" / "jobs.sqlite3")))

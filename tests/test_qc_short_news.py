@@ -47,16 +47,16 @@ def _probe(duration: str) -> dict:
 
 
 def test_run_qc_accepts_exact_two_minute_short_news(monkeypatch, tmp_path: Path) -> None:
-    monkeypatch.setattr(qc, "probe", lambda _: _probe("120.000"))
+    monkeypatch.setattr(qc, "probe", lambda _: _probe(str(120 + qc.NARRATION_TAIL_PADDING_SECONDS)))
     monkeypatch.setattr(qc, "analyze_media", lambda *_args, **_kwargs: {"passed": True, "failures": [], "warnings": []})
     report = qc.run_qc(_project(), tmp_path / "buzz.mp4")
     assert report["passed"]
-    assert report["duration_seconds"] == 120.0
+    assert report["duration_seconds"] == 120.0 + qc.NARRATION_TAIL_PADDING_SECONDS
     assert report["shot_count"] == 24
 
 
 def test_run_qc_rejects_two_minute_short_news_outside_exact_runtime(monkeypatch, tmp_path: Path) -> None:
-    monkeypatch.setattr(qc, "probe", lambda _: _probe("120.200"))
+    monkeypatch.setattr(qc, "probe", lambda _: _probe(str(120.2 + qc.NARRATION_TAIL_PADDING_SECONDS)))
     monkeypatch.setattr(qc, "analyze_media", lambda *_args, **_kwargs: {"passed": True, "failures": [], "warnings": []})
     report = qc.run_qc(_project(), tmp_path / "buzz.mp4")
     assert not report["passed"]

@@ -10,8 +10,9 @@ from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-EXTERNAL_ENV = Path(r"C:\Users\kanag\Desktop\Hermes-Workspace\Youtube Automation for Magic hour\.env.worker")
-load_dotenv(EXTERNAL_ENV if EXTERNAL_ENV.is_file() else ROOT / ".env.worker")
+from pipeline import legacy_paths as portable
+EXTERNAL_ENV = portable.worker_env()
+load_dotenv(EXTERNAL_ENV)
 
 from pipeline.models import EpisodeProject  # noqa: E402
 from pipeline.youtube_broll import (  # noqa: E402

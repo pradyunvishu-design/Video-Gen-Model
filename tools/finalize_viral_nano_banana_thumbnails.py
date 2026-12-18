@@ -2,6 +2,12 @@
 
 from __future__ import annotations
 
+if not __package__:  # Also support python path/to/script.py outside the checkout.
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
+
 import hashlib
 import json
 from pathlib import Path
@@ -12,15 +18,15 @@ from pipeline.brand_assets import DEFAULT_BRAND_ROOT, resolve_brand_assets
 from pipeline.thumbnail import _load_brand_image
 
 
-ROOT = Path("output/thumbnails/viral_topics_aug_2026/nano_banana_remake")
+ROOT = portable.ROOT / "output/thumbnails/viral_topics_aug_2026/nano_banana_remake"
 FINAL = ROOT / "final"
 CACHE = FINAL / ".brand-cache"
-FONT_IMPACT = Path("C:/Windows/Fonts/impact.ttf")
-FONT_BOLD = Path("C:/Windows/Fonts/arialbd.ttf")
+FONT_IMPACT = "impact.ttf"
+FONT_BOLD = "arialbd.ttf"
 
 
 def font(size: int, *, impact: bool = True) -> ImageFont.FreeTypeFont:
-    return ImageFont.truetype(str(FONT_IMPACT if impact else FONT_BOLD), size)
+    return ImageFont.truetype(str(portable.font_path(FONT_IMPACT if impact else FONT_BOLD)), size)
 
 
 def fit_text(draw: ImageDraw.ImageDraw, text: str, width: int, start: int, minimum: int = 44) -> ImageFont.FreeTypeFont:

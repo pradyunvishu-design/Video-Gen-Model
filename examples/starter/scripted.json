@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "topic": "Does a higher note travel faster?",
+  "audience": "Curious listeners",
+  "format": "science",
+  "notes": [
+    {
+      "source_url": "https://openstax.org/books/university-physics-volume-1/pages/17-2-speed-of-sound",
+      "evidence": "Under fixed conditions in air, audible tones travel at nearly the same speed even if one has twice the frequency of the other.",
+      "script": {
+        "layout": "comparison",
+        "headline": "Which sound gets there first?",
+        "labels": [
+          "220 Hz",
+          "440 Hz"
+        ],
+        "narration": "Play these two notes at the same instant. The higher one vibrates twice as fast. Does it reach a listener first?"
+      }
+    },
+    {
+      "source_url": "https://openstax.org/books/university-physics-volume-1/pages/17-2-speed-of-sound",
+      "evidence": "For a wave traveling at a fixed speed, speed equals frequency times wavelength. Doubling the frequency therefore halves the wavelength.",
+      "script": {
+        "layout": "process",
+        "headline": "What actually changes?",
+        "labels": [
+          "Frequency doubles",
+          "Wavelength halves"
+        ],
+        "narration": "No. In the same air, their speeds are almost identical. Instead, twice as many cycles fit in the same distance."
+      }
+    },
+    {
+      "source_url": "https://openstax.org/books/university-physics-volume-1/pages/17-2-speed-of-sound",
+      "evidence": "In ordinary air, a change in frequency changes the pitch and the spacing of the waves, not the sound's travel time over a fixed distance to any noticeable degree.",
+      "script": {
+        "layout": "checklist",
+        "headline": "A higher note, not a faster one",
+        "labels": [
+          "Higher pitch",
+          "Closer waves",
+          "Same arrival"
+        ],
+        "narration": "The higher tone packs its waves closer together. The pitch changes, but both sounds arrive at practically the same time."
+      }
+    }
+  ]
+}

@@ -1,4 +1,10 @@
 """Independent audio-input review; retain waveform checks and cache by audio hash."""
+if not __package__:  # Also support python path/to/script.py outside the checkout.
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
+
 from pathlib import Path
 import base64
 import hashlib
@@ -21,7 +27,7 @@ def main():
     if not compressed.exists():
         subprocess.run(['ffmpeg','-y','-v','error','-i',str(source),'-c:a','libmp3lame','-b:a','128k',str(compressed)],check=True)
     prompt = '''Listen to the complete attached English narration as an independent audio quality reviewer. You have no information about its creator or production method. Evaluate what is actually audible, not whether the story is true. Check the whole recording, especially whether the speaker changes or develops a sustained muffled/gravelly tone, static/buzz, clipping, unintelligible words, truncated sentences, or unnatural theatrical delivery. Distinguish ordinary vowel/consonant variation and emphasis from a sustained speaker change. Do not infer a speaker's identity or exact age. Return JSON with: duration_reviewed_seconds (number), distinct_speakers (integer), same_speaker_throughout (boolean), intelligible_throughout (boolean), natural_delivery_1_to_5 (number), clean_signal (boolean), defects (array of objects with start_seconds, end_seconds, severity [minor, major], audible_evidence), tone_description (string), conclusion (string). Be critical and timestamp every actual audible problem. Do not produce a transcript.'''
-    env = dotenv_values(r'C:\Users\kanag\Desktop\Hermes-Workspace\Youtube Automation for Magic hour\.env.worker')
+    env = dotenv_values(portable.worker_env())
     key = env.get('GEMINI_API_KEY')
     if not key: raise RuntimeError('Configured Gemini credential is missing')
     model = 'gemini-3.1-pro-preview'

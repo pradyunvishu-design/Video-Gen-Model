@@ -1,5 +1,11 @@
 """Render eight original, silent, source-cited Opus 5.5 explanatory inserts."""
 from __future__ import annotations
+if not __package__:  # Also support python path/to/script.py outside the checkout.
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
+
 import argparse,hashlib,json,subprocess
 from pathlib import Path
 
@@ -17,7 +23,6 @@ DESIGNS={
  'decision':{'message':'Evaluate the new model on one real repeated task.','proof':'Editorial recommendation; no claimed test results.','concepts':['One task branching into three measurements','Victory podium','Brand logo showdown'],'selected':0,'reason':'Connects the viewer action to concrete measurements.'}
 }
 ENTRY=ROOT/'remotion/src/opus55-entry.tsx'
-CHROME=Path('C:/Program Files/Google/Chrome/Application/chrome.exe')
 
 def dump(path,obj):path.write_text(json.dumps(obj,indent=2),encoding='utf-8')
 def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -34,7 +39,7 @@ def main():
     dump(OUT/'design_contract.json',{'dimensions':[1920,1080],'fps':30,'seconds':12,'camera':'locked','palette':{'paper':'#F2F0E9','ink':'#17221F','clay':'#B56F55','sage':'#809689'},'concepts_compared':['Decorative model-centered cover: rejected, no explanatory relationship','Full comparison-card grid: rejected, repetitive and harder to read','Original diagrams with one narrated relationship each: selected, preserves evidence and visual variety'],'selected':'relationship-specific editorial diagrams','font':'Inter Variable','maximum_focal_groups':3,'minimum_body_px':28,'sources':['https://www.anthropic.com/claude-opus-5-5'],'originality':'Original layouts and SVG primitives; no source graphic traced. No official logo available at authoring, so no invented mark.','limitations':['Benchmark chart teaches axes with no fabricated scores.','Effort guide is qualitative; no implied speed measurement.','Migration is a checklist, not an asserted API compatibility guarantee.'],'motion_intents':['enter','connect','emphasize'],'kinds':KINDS})
     for kind in ([args.kind] if args.kind else KINDS):
         props=OUT/f'{kind}.props.json';dump(props,{'kind':kind})
-        common=[ROOT/'remotion/node_modules/.bin/remotion.cmd','src/opus55-entry.tsx','Opus55Graphic']
+        common=[portable.remotion(ROOT / "remotion"),'src/opus55-entry.tsx','Opus55Graphic']
         if args.stage=='qc':
             dest=OUT/f'{kind}.mp4'
             subprocess.run(['ffmpeg','-v','error','-i',str(dest),'-f','null','-'],check=True,capture_output=True)
@@ -45,13 +50,13 @@ def main():
             continue
         if args.stage=='preview':
             for frame in [0,126,252,359]:
-                run([common[0],'still',*common[1:],OUT/f'{kind}_{frame:03}.png',f'--frame={frame}',f'--props={props}',f'--browser-executable={CHROME}',f'--public-dir={empty_public}'],OUT/f'{kind}_still.log')
+                run([common[0],'still',*common[1:],OUT/f'{kind}_{frame:03}.png',f'--frame={frame}',f'--props={props}',f'--browser-executable={portable.browser()}',f'--public-dir={empty_public}'],OUT/f'{kind}_still.log')
         else:
             dest=OUT/f'{kind}.mp4';receipt=OUT/f'{kind}.receipt.json';sig=hashlib.sha256((sha(ENTRY)+sha(props)).encode()).hexdigest()
             if dest.exists() and receipt.exists():
                 old=json.loads(receipt.read_text());
                 if old.get('input_hash')==sig and old.get('output_hash')==sha(dest):continue
-            run([common[0],'render',*common[1:],dest,f'--props={props}',f'--browser-executable={CHROME}',f'--public-dir={empty_public}','--concurrency=2','--codec=h264','--crf=18','--pixel-format=yuv420p','--muted'],OUT/f'{kind}_render.log')
+            run([common[0],'render',*common[1:],dest,f'--props={props}',f'--browser-executable={portable.browser()}',f'--public-dir={empty_public}','--concurrency=2','--codec=h264','--crf=18','--pixel-format=yuv420p','--muted'],OUT/f'{kind}_render.log')
             probe=subprocess.run(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(dest)],capture_output=True,text=True,check=True)
             info=json.loads(probe.stdout);video=[v for v in info['streams'] if v['codec_type']=='video'];assert len(video)==1 and video[0]['width']==1920 and video[0]['height']==1080
             assert not any(v['codec_type']=='audio' for v in info['streams'])

@@ -204,7 +204,8 @@ class GeminiTTSClient:
         if _cached_audio_valid(destination, metadata_path, prompt_hash):
             return GeminiTTSResult(destination, self.model, self.voice, prompt_hash, {"cached": True})
 
-        uses_interactions = self.model.startswith("gemini-3.1-")
+        structured_speech = self.model.startswith("gemini-3.8-")
+        uses_interactions = structured_speech or self.model.startswith("gemini-3.1-")
         if uses_interactions:
             payload = {
                 "model": self.model,
@@ -214,6 +215,14 @@ class GeminiTTSClient:
                     "speech_config": [{"voice": self.voice}],
                 },
             }
+            if structured_speech:
+                # The transcript is verbatim on this route. Keep directions out of the audio.
+                payload["input"] = [{"type": "user_input", "content": [{
+                    "type": "text", "text": spoken,
+                    "annotations": [{"type": "speech_metadata", "style": director_prompt.strip()}],
+                }]}]
+                payload["response_format"].update(mime_type="audio/l16", sample_rate=DEFAULT_SAMPLE_RATE)
+                payload["store"] = False
             url = INTERACTIONS_URL
         else:
             payload = {
@@ -237,39 +246,40 @@ class GeminiTTSClient:
                     headers={"x-goog-api-key": self.api_key, "Content-Type": "application/json"},
                     json=payload,
                     timeout=self.timeout_seconds,
+                    allow_redirects=False,
                 )
+                if 300 <= response.status_code < 400:
+                    raise RuntimeError("Gemini TTS redirect refused")
                 if response.status_code in {429, 500, 502, 503, 504} and attempt < retries:
                     time.sleep(2 ** attempt)
                     continue
                 response.raise_for_status()
                 data = response.json()
                 if uses_interactions:
-                    output_audio = data.get("output_audio") or {}
-                    if not output_audio:
-                        for step in reversed(data.get("steps") or []):
-                            output_audio = next(
-                                (
-                                    item for item in reversed(step.get("content") or [])
-                                    if item.get("type") == "audio" and item.get("data")
-                                ),
-                                {},
-                            )
-                            if output_audio:
-                                break
-                    audio = {
-                        "data": output_audio.get("data"),
-                        "mimeType": output_audio.get("mime_type") or output_audio.get("mimeType") or "audio/pcm;rate=24000",
-                    }
+                    if data.get("status") not in {None, "completed"}:
+                        raise RuntimeError("Gemini TTS generation did not complete")
+                    # Some responses expose a convenience field, others several ordered parts.
+                    output = data.get("output_audio")
+                    chunks = [output] if output else [
+                        item for step in (data.get("steps") or [])
+                        if step.get("type") in {None, "model_output"}
+                        for item in (step.get("content") or []) if item.get("type") == "audio"
+                    ]
+                    audio_parts = []
+                    for item in chunks:
+                        mime = item.get("mime_type") or item.get("mimeType") or "audio/pcm"
+                        if "rate=" not in mime.lower():
+                            mime += f";rate={item.get('sample_rate') or DEFAULT_SAMPLE_RATE}"
+                        audio_parts.append({"data": item.get("data"), "mimeType": mime})
                 else:
                     candidate = (data.get("candidates") or [{}])[0]
                     if candidate.get("finishReason") not in {None, "STOP"}:
                         raise RuntimeError("Gemini TTS generation did not finish normally")
                     parts = candidate.get("content", {}).get("parts", [])
                     audio_parts = [part["inlineData"] for part in parts if part.get("inlineData")]
-                    audio = audio_parts[0] if audio_parts else None
-                if not audio or not audio.get("data"):
+                if not audio_parts or not all(part.get("data") for part in audio_parts):
                     raise RuntimeError("Gemini TTS response did not contain audio")
-                decoded = [_decode_pcm(part) for part in ([audio] if uses_interactions else audio_parts)]
+                decoded = [_decode_pcm(part) for part in audio_parts]
                 sample_rate = decoded[0][1]
                 if any(rate != sample_rate for _, rate in decoded):
                     raise ValueError("Gemini TTS returned inconsistent audio sample rates")

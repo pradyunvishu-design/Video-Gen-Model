@@ -3,6 +3,7 @@ import sys, json, math, shutil, subprocess, hashlib, base64, io
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
 from scripts.produce_astra_episode import ROOT,EP,FINAL,read,dump,sha,run,probe
 from pipeline.render_v2 import duration,write_concat
 from PIL import Image,ImageOps,ImageDraw,ImageFont
@@ -39,7 +40,7 @@ def prepare():
       'availability':('availability',(560,245,1350,620),'launch'),
       'computer':('computer',(560,110,1350,900),'launch'),
     }
-    cards={}; font=ImageFont.truetype('C:/Windows/Fonts/arial.ttf',24)
+    cards={}; font=ImageFont.truetype(str(portable.font_path("arial.ttf")),24)
     for name,(source,box,key) in crops.items():
         src=EP/'captures'/f'{source}.png';im=Image.open(src).convert('RGB');im=im.crop(box)
         maxh=835 if name not in ['latency_source','pricing'] else 590
@@ -66,7 +67,7 @@ def prepare():
         source_text=(EP/'research'/f'{key}.txt').read_text(encoding='utf-8')
         if quote not in source_text:raise RuntimeError('Unverified quotation '+name)
         canvas=Image.new('RGB',(1920,1080),'#101615');draw=ImageDraw.Draw(canvas)
-        fonthead=ImageFont.truetype('C:/Windows/Fonts/arial.ttf',38);fontquote=ImageFont.truetype('C:/Windows/Fonts/arial.ttf',76)
+        fonthead=ImageFont.truetype(str(portable.font_path("arial.ttf")),38);fontquote=ImageFont.truetype(str(portable.font_path("arial.ttf")),76)
         draw.text((124,175),heading,font=fonthead,fill='#A9BBB1')
         lines=textwrap.wrap('“'+quote+'”',width=37);y=360
         for line in lines:draw.text((120,y),line,font=fontquote,fill='#EEEDE6');y+=101
@@ -101,7 +102,7 @@ def graphics(specs_override=None, include_thumbnails=True, render_workers=2, fra
         sig=hashlib.sha256((source_hash+json.dumps(props,sort_keys=True)+image_hashes).encode()).hexdigest()
         if dest.exists() and receipt.exists() and read(receipt).get('input_hash')==sig:return
         dump(pp,props);frames=EP/'motion/frames'/f'{name}_{sig[:8]}';frames.mkdir(parents=True,exist_ok=True)
-        cmd=[str(ROOT/'remotion/node_modules/.bin/remotion.cmd'),'still' if still else 'render','src/astra-entry.tsx','AstraThumbnail' if still else 'AstraGraphic',str(dest if still else frames),f'--props={pp}','--browser-executable=C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe']
+        cmd=[str(portable.remotion(ROOT / "remotion")),'still' if still else 'render','src/astra-entry.tsx','AstraThumbnail' if still else 'AstraGraphic',str(dest if still else frames),f'--props={pp}',"--browser-executable=" + str(portable.browser())]
         # All Astra primitives settle by frame 110. Freeze after 150 rather than
         # asking Chromium to render hundreds of identical settled frames.
         render_count=min(150,round(props['seconds']*30))
@@ -193,7 +194,7 @@ def assemble(plan_override=None):
             credit='OpenAI'
             if shot['asset']=='unity':credit='OpenAI - Unity demo'
             if shot['asset']=='playco_demo':credit='OpenAI - Playco case study'
-            filters+=['drawbox=x=40:y=1010:w=390:h=44:color=black@0.65:t=fill',f"drawtext=fontfile='C\\:/Windows/Fonts/arial.ttf':text='{credit}':x=57:y=1020:fontsize=23:fontcolor=white"]
+            filters+=['drawbox=x=40:y=1010:w=390:h=44:color=black@0.65:t=fill',f"drawtext=fontfile='{portable.drawtext_font('arial.ttf')}':text='{credit}':x=57:y=1020:fontsize=23:fontcolor=white"]
         filters+=['tpad=stop_mode=clone:stop_duration=0.21']
         cmd+=['-vf',','.join(filters),'-frames:v',str(shot['frames']),'-an','-c:v','libx264','-preset','fast','-crf','18','-threads','2','-pix_fmt','yuv420p','-video_track_timescale','15360',str(dest)]
         run(cmd,900);print('Cut ready',shot['index'],shot['asset'],flush=True);return dest
@@ -256,6 +257,7 @@ def visual_review():
     res.update(hash=digest,model='openai/gpt-5.4',scope='Rendered settled graphics, actual source crops, and four thumbnails; not full motion or audio review');dump(receipt,res);print(json.dumps(res,indent=2),flush=True)
 
 def package():
+    portable.thumbnail_validator()
     narration=read(EP/'narration.json');script=read(EP/'script.json')
     def stamp(t):return f'{int(t)//60}:{int(t)%60:02d}'
     chapters=[f"{stamp(a['start'])} {s['title']}" for a,s in zip(narration['chapters'],script['chapters'])]
@@ -269,9 +271,10 @@ def package():
         bounds={'beyond_the_chat':[62,74,207,221],'from_words_to_work':[90,75,235,222],'the_real_cost':[90,70,235,217],'check_the_result':[110,90,255,237]}[name]
         candidates.append({'path':str(dest),'brand_placements':[{'key':'openai','bounds':bounds}]})
     manifest={'represented_companies':['openai'],'resolved_brand_assets':[brand],'candidates':candidates,'recommended':'from_words_to_work.jpg','editorial_selection':'The capability/demo hook fits the whole episode better than a pricing-only promise.'};dump(EP/'thumbnails/manifest.json',manifest)
-    checks=[]
-    for c in candidates:
-        result=run([sys.executable,str(Path('C:/Users/kanag/.codex/skills/generate-tech-news-thumbnails/scripts/validate_thumbnail.py')),c['path'],'--manifest',str(EP/'thumbnails/manifest.json'),'--require-brand']);checks.append(json.loads(result))
+    if not candidates:
+        raise RuntimeError("No thumbnails available for validation.")
+    checks = [portable.validate_thumbnail(c["path"], EP / "thumbnails/manifest.json")
+              for c in candidates]
     dump(EP/'thumbnails/qc.json',checks)
     evidence={key:{'url':url,'text_path':str(EP/'research'/f'{key}.txt'),'type':'primary announcement or documentation'} for key,url in SOURCES.items()}
     for rec in read(EP/'media/ledger.json'):evidence['demo_'+rec['id']]=rec

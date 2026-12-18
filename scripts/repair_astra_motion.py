@@ -1,5 +1,11 @@
 """Picture-only, cache-safe repair of the approved Astra master. No network calls."""
 from __future__ import annotations
+if not __package__:  # Also support python path/to/script.py outside the checkout.
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
+
 import argparse, copy, hashlib, json, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -140,7 +146,7 @@ def encode_shot(s):
         filt=f'setpts=(PTS-STARTPTS)/{s["speed"]:.10f}'
         if s['speed']<.98:filt+=',minterpolate=fps=30:mi_mode=blend'
         else:filt+=',fps=30'
-        filt+=','+color+",drawbox=x=40:y=1010:w=150:h=44:color=black@0.65:t=fill,drawtext=fontfile='C\\:/Windows/Fonts/arial.ttf':text='OpenAI':x=57:y=1020:fontsize=23:fontcolor=white"
+        filt+=','+color+f",drawbox=x=40:y=1010:w=150:h=44:color=black@0.65:t=fill,drawtext=fontfile='{portable.drawtext_font('arial.ttf')}':text='OpenAI':x=57:y=1020:fontsize=23:fontcolor=white"
         run(['ffmpeg','-y','-v','error','-ss',str(s['source_offset']),'-i',s['path'],'-vf',filt,'-frames:v',str(s['frames'])]+common+[str(tmp)])
     else:
         detail=detail_image(s);split=s['frames']//2

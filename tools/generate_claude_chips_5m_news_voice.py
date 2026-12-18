@@ -10,6 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from pipeline import legacy_paths as portable
 
 from pipeline import magichour  # noqa: E402
 
@@ -22,10 +23,8 @@ REFERENCE_WAV = AUDIO_DIR / "approved_narrator_reference.wav"
 RAW_WAV = AUDIO_DIR / "narration_news_v3_raw.wav"
 MASTER = AUDIO_DIR / "narration_news_v3_master.m4a"
 MANIFEST = AUDIO_DIR / "narration_news_v3_manifest.json"
-_LOCAL_FFMPEG = ROOT / "tools" / "ffmpeg" / "bin"
-_HERMES_FFMPEG = Path(r"C:\Users\kanag\Desktop\Hermes-Workspace\Youtube Automation for Magic hour\tools\ffmpeg\bin")
-FFMPEG = (_LOCAL_FFMPEG if (_LOCAL_FFMPEG / "ffmpeg.exe").exists() else _HERMES_FFMPEG) / "ffmpeg.exe"
-FFPROBE = (_LOCAL_FFMPEG if (_LOCAL_FFMPEG / "ffprobe.exe").exists() else _HERMES_FFMPEG) / "ffprobe.exe"
+FFMPEG = portable.tool("ffmpeg")
+FFPROBE = portable.tool("ffprobe")
 TARGET_SPOKEN_SECONDS = 297.0
 
 

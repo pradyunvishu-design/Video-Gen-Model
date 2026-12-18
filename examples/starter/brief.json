@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "topic": "Does a higher note travel faster?",
+  "audience": "Curious listeners",
+  "format": "science",
+  "notes": [
+    {
+      "source_url": "https://openstax.org/books/university-physics-volume-1/pages/17-2-speed-of-sound",
+      "evidence": "Under fixed conditions in air, audible tones travel at nearly the same speed even if one has twice the frequency of the other."
+    },
+    {
+      "source_url": "https://openstax.org/books/university-physics-volume-1/pages/17-2-speed-of-sound",
+      "evidence": "For a wave traveling at a fixed speed, speed equals frequency times wavelength. Doubling the frequency therefore halves the wavelength."
+    },
+    {
+      "source_url": "https://openstax.org/books/university-physics-volume-1/pages/17-2-speed-of-sound",
+      "evidence": "In ordinary air, a change in frequency changes the pitch and the spacing of the waves, not the sound's travel time over a fixed distance to any noticeable degree."
+    }
+  ]
+}

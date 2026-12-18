@@ -11,7 +11,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 
-ROOT = Path(r"C:\Youtube Automation for Magic hour")
+ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "output" / "thumbnails" / "minimax_m3"
 LOGO = OUT / "minimax-logo-transparent.png"
 CHART = OUT / "minimax-m3-official-hero.png"

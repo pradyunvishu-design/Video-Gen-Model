@@ -6,6 +6,12 @@ Publishing remains disabled in the generated manifest.
 """
 from __future__ import annotations
 
+if not __package__:  # Also support python path/to/script.py outside the checkout.
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
+
 import json
 import subprocess
 from pathlib import Path
@@ -19,11 +25,8 @@ CACHE = RUN / "assembly_cache_v6"
 MOTION = RUN / "motion_v3_ailabs" / "motion_pack_v8_source_depth.mp4"
 OUT_DIR = RUN / "assembly_cache_v8_source_depth"
 FINAL = RUN / "claude_chip_validation_5m_source_depth_v8.mp4"
-LOCAL_FFMPEG_BIN = ROOT / "tools" / "ffmpeg" / "bin"
-HERMES_FFMPEG_BIN = Path(r"C:\Users\kanag\Desktop\Hermes-Workspace\Youtube Automation for Magic hour\tools\ffmpeg\bin")
-FFMPEG_BIN = LOCAL_FFMPEG_BIN if (LOCAL_FFMPEG_BIN / "ffmpeg.exe").is_file() else HERMES_FFMPEG_BIN
-FFMPEG = FFMPEG_BIN / "ffmpeg.exe"
-FFPROBE = FFMPEG_BIN / "ffprobe.exe"
+FFMPEG = portable.tool("ffmpeg")
+FFPROBE = portable.tool("ffprobe")
 
 
 def run(command: list[str | Path]) -> None:

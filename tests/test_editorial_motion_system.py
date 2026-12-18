@@ -6,7 +6,7 @@ from pipeline.editorial_motion_system import (
     build_editorial_spec,
     validate_editorial_spec,
 )
-from pipeline.models import EpisodeProject, Script, ScriptBeat
+from pipeline.models import EpisodeProject, Script, ScriptBeat, Source
 
 
 def _scene(scene_id: str, *, kind: str = "title", anchor: str = "left") -> dict:
@@ -34,12 +34,20 @@ def test_editorial_spec_reports_duration_and_repetition(tmp_path: Path) -> None:
 def test_episode_project_converts_to_editorial_spec(tmp_path: Path) -> None:
     project = EpisodeProject(
         episode_id="episode-1", scheduled_date="2026-08-08",
+        sources=[Source(id="demo", title="Release", url="https://example.org/release")],
         script=Script(
             title="Test", description="Test", tags=[], thumbnail_text="Three useful AI updates",
+            # A full timeline needs locked evidence and varied visual patterns.
             beats=[ScriptBeat(
-                id="hook", narration="This is the useful part of the launch.", purpose="hook",
-                visual_direction="Show the result, then explain the evidence.",
-            )],
+                id=purpose, narration=sentence, purpose=purpose, source_ids=["demo"],
+                visual_direction=direction,
+            ) for purpose, sentence, direction in [
+                ("hook", "This is the useful part of the launch.", "Show the result, then explain the evidence."),
+                ("context", "The first document sets the baseline.", "Timeline of the release."),
+                ("comparison", "The first export failed but the second worked.", "Compare both results."),
+                ("analysis", "The final step is still manual.", "Explain the workflow."),
+                ("verdict", "Check the output before using it.", "Show the review checklist."),
+            ]],
         ),
     )
     spec = build_editorial_spec(project, tmp_path)

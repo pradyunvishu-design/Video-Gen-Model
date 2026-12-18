@@ -1,6 +1,12 @@
 """Apply manager feedback: restrained voice, explicit intro/outro, and clearer news motion."""
 from __future__ import annotations
 
+if not __package__:  # Also support python path/to/script.py outside the checkout.
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
+
 import argparse
 import hashlib
 import json
@@ -27,9 +33,7 @@ ROOT = Path(__file__).resolve().parents[1]
 EPISODE = ROOT / "data" / "episodes" / "episode_20260901_03"
 PROJECT_PATH = EPISODE / "episode_project.json"
 PROJECT_BACKUP = EPISODE / "episode_project.pre_manager_feedback_v2.json"
-DEFAULT_ENV = Path(
-    r"C:\Users\kanag\Desktop\Hermes-Workspace\Youtube Automation for Magic hour\.env.worker"
-)
+DEFAULT_ENV = portable.worker_env()
 REVISION_DIR = EPISODE / "manager_feedback_v2"
 AUDIO_DIR = REVISION_DIR / "audio"
 MOTION_DIR = REVISION_DIR / "motion"

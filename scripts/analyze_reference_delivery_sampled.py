@@ -6,6 +6,12 @@ voiceprint or transcribing an entire copyrighted episode.
 """
 from __future__ import annotations
 
+if not __package__:  # Also support python path/to/script.py outside the checkout.
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
+
 import json
 import math
 import re
@@ -19,8 +25,8 @@ from faster_whisper import WhisperModel
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "data" / "reference_voice_analysis" / "ai_search_delivery_20260901"
 FILES = [
-    Path(r"C:\Users\kanag\Downloads\1a3a-2d64-4b5c-8cfc-8085f42c23de.mp3"),
-    Path(r"C:\Users\kanag\Downloads\28e4-8210-4f9d-8788-ca1f22d5e6ae.mp3"),
+    portable.asset("VIDEO_REFERENCE_AUDIO_1", "delivery/reference-1.mp3"),
+    portable.asset("VIDEO_REFERENCE_AUDIO_2", "delivery/reference-2.mp3"),
 ]
 SAMPLE_RATE = 16_000
 WINDOW_SECONDS = 45.0

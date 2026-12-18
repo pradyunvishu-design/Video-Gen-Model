@@ -1,5 +1,11 @@
 from __future__ import annotations
 
+if not __package__:  # Also support python path/to/script.py outside the checkout.
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
+
 import hashlib
 import json
 import os
@@ -11,19 +17,19 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 
-ROOT = Path(r"C:\Youtube Automation for Magic hour")
+ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "output" / "claude_chips_5m_recreate"
 CACHE = OUT / "assembly_cache_v6"
 SEGMENTS = CACHE / "segments"
 SOURCE_EPISODE = ROOT / "output" / "claude_chips_8m_v3" / "claude_tests_computer_chips_8m_v3.mp4"
 SOURCE_CACHE = ROOT / "output" / "claude_chips_8m_v3" / "cut_v3_cache"
 MOTION_PACK = OUT / "motion_v3_ailabs" / "motion_pack_v6_news_cuts.mp4"
-FFMPEG = Path(r"C:\Users\kanag\Desktop\Hermes-Workspace\Youtube Automation for Magic hour\tools\ffmpeg\bin\ffmpeg.exe")
-FFPROBE = Path(r"C:\Users\kanag\Desktop\Hermes-Workspace\Youtube Automation for Magic hour\tools\ffmpeg\bin\ffprobe.exe")
+FFMPEG = portable.tool("ffmpeg")
+FFPROBE = portable.tool("ffprobe")
 FINAL = OUT / "claude_chip_validation_5m_news_cut_script_v3.mp4"
 SCRIPT_NEWS = OUT / "script_news_v3.json"
 AUDIO_MASTER = OUT / "audio_news_v3" / "narration_news_v3_master.m4a"
-SOURCE_ROOT = Path(r"C:\Users\kanag\Desktop\Hermes-Workspace\Youtube Automation for Magic hour")
+SOURCE_ROOT = portable.configured("VIDEO_ARCHIVE_ROOT", ROOT)
 RAW_BROLL = {
     "packaging": SOURCE_ROOT / "output" / "claude_chips_8m_v2" / "sources" / "intel_packaging_broll.mp4",
     "event": SOURCE_ROOT / "output" / "claude_chips_8m_v2" / "sources" / "intel_vision_broll.mp4",

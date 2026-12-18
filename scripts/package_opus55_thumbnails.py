@@ -1,4 +1,10 @@
 """Package four original thumbnail concepts for private episode review."""
+if not __package__:  # Also support python path/to/script.py outside the checkout.
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
+
 from pathlib import Path
 import hashlib
 import json
@@ -10,14 +16,14 @@ OUT = EP / 'thumbnails'
 BRAND = ROOT / 'data/episodes/episode_20260902_fable_mythos/media/brand/Claude Spark - Clay.png'
 PLATE = OUT / 'receipt_plate_v02.png'
 INK, CREAM, CLAY, SAGE = '#191c1b', '#f3efe6', '#d97757', '#adbbb1'
-FONT = 'C:/Windows/Fonts/arialbd.ttf'
-HEAVY = 'C:/Windows/Fonts/impact.ttf'
+FONT = "arialbd.ttf"
+HEAVY = "impact.ttf"
 
 def sha(p):
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 def text(im, words, xy, size, color=CREAM, font=HEAVY):
-    ImageDraw.Draw(im).text(xy, words, font=ImageFont.truetype(font, size), fill=color, anchor='lt')
+    ImageDraw.Draw(im).text(xy, words, font=ImageFont.truetype(str(portable.font_path(font)), size), fill=color, anchor='lt')
 
 def brand(im, xy=(80,75), size=170, color=CREAM):
     logo=Image.open(BRAND).convert('RGBA')

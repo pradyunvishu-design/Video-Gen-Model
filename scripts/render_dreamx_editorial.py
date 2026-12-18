@@ -5,6 +5,12 @@ Native 1920x1080 phases reveal the cause, connection, consequence and takeaway;
 short crossfades are semantic entrances, never decorative camera drift.
 """
 from __future__ import annotations
+if not __package__:  # Also support python path/to/script.py outside the checkout.
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
+
 import argparse
 import hashlib
 import json
@@ -24,7 +30,7 @@ def run(cmd):
     if r.returncode:raise RuntimeError((r.stdout+r.stderr)[-5000:])
     return r.stdout
 
-def font(size,bold=False):return ImageFont.truetype('C:/Windows/Fonts/seguisb.ttf' if bold else 'C:/Windows/Fonts/segoeui.ttf',size)
+def font(size,bold=False):return ImageFont.truetype(str(portable.font_path("seguisb.ttf")) if bold else str(portable.font_path("segoeui.ttf")),size)
 
 def text(d,xy,value,size=38,width=500,bold=False,color=INK):
     value=str(value)

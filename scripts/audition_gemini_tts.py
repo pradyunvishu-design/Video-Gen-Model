@@ -1,6 +1,12 @@
 """Generate and objectively screen original Gemini narrator candidates."""
 from __future__ import annotations
 
+if not __package__:  # Also support python path/to/script.py outside the checkout.
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
+
 import argparse
 import json
 import os
@@ -15,9 +21,7 @@ from pipeline.gemini_tts import GeminiTTSClient
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "output" / "voice_canary" / "gemini_original_presenter"
-DEFAULT_ENV = Path(
-    r"C:\Users\kanag\Desktop\Hermes-Workspace\Youtube Automation for Magic hour\.env.worker"
-)
+DEFAULT_ENV = portable.worker_env()
 VOICES = ("Achird", "Zubenelgenubi", "Charon")
 CANARY_TEXT = (
     "Before we get into the results, here's the plan. Google's new video node can handle five "

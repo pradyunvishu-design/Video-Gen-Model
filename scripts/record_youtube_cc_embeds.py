@@ -1,5 +1,11 @@
 from __future__ import annotations
 
+if not __package__:  # Also support python path/to/script.py outside the checkout.
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
+
 import json
 import subprocess
 from pathlib import Path
@@ -11,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "output" / "news_weekly_20260822" / "broll_api_manual"
 RAW = OUT / "embed_raw"
 FINAL = OUT / "embed_recordings_chrome"
-FFMPEG = Path(r"C:\Users\kanag\Desktop\Hermes-Workspace\Youtube Automation for Magic hour\tools\ffmpeg\bin\ffmpeg.exe")
+FFMPEG = portable.tool("ffmpeg")
 
 selections = [
     {"video_id": "V8lD0q29wAk", "scene_id": "computer_use", "start": 245, "source_url": "https://www.youtube.com/watch?v=V8lD0q29wAk"},

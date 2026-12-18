@@ -13,6 +13,7 @@ ROOT=Path(__file__).resolve().parents[1]
 PARENT=ROOT/'data/episodes/episode_20260902_fable_mythos_v5_faster'
 EP=ROOT/'data/episodes/episode_20260902_fable_mythos_v6_pointers'
 sys.path.insert(0,str(ROOT))
+from pipeline import legacy_paths as portable
 from pipeline.editorial_pointer import exact_word_box, write_pointer_ass, ass_filter
 from pipeline.render_v2 import write_concat
 FINAL=EP/'Claude_Fable_Mythos_Article_Pointers_Private_1080p.mp4'
@@ -194,7 +195,7 @@ def verify():
         run(['ffmpeg','-y','-v','error','-ss',str(by_id[shot]['start']+offset),'-i',str(FINAL),'-frames:v','1','-q:v','2',str(destination)])
         return destination
     with ThreadPoolExecutor(max_workers=3) as pool:paths=list(pool.map(frame,jobs))
-    font=ImageFont.truetype('C:/Windows/Fonts/arial.ttf',19)
+    font=ImageFont.truetype(str(portable.font_path("arial.ttf")),19)
     for batch in range(0,len(jobs),6):
         sheet=Image.new('RGB',(1920,3*580),'#ebe9e3');draw=ImageDraw.Draw(sheet)
         for i,(job,path) in enumerate(zip(jobs[batch:batch+6],paths[batch:batch+6])):

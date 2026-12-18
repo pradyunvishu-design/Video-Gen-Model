@@ -1,5 +1,11 @@
 """Non-destructive opening revision; reuse approved body audio and picture segments."""
 from __future__ import annotations
+if not __package__:  # Also support python path/to/script.py outside the checkout.
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
+
 import argparse
 import hashlib
 import json
@@ -165,8 +171,8 @@ def render_hook():
     if dest.exists() and receipt.exists() and shared.read(receipt).get('input_hash')==signature and shared.read(receipt).get('output_hash')==shared.sha(dest):return
     frames=REV/'frames';frames.mkdir(exist_ok=True)
     count=round(props['seconds']*30)
-    command=[str(ROOT/'remotion/node_modules/.bin/remotion.cmd'),'render','src/qwen21-hook-entry.tsx','QwenHook',str(frames),
-       f'--props={REV/"hook.props.json"}','--browser-executable=C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+    command=[str(portable.remotion(ROOT / "remotion")),'render','src/qwen21-hook-entry.tsx','QwenHook',str(frames),
+       f'--props={REV/"hook.props.json"}',"--browser-executable=" + str(portable.browser()),
        '--sequence','--image-format=jpeg','--jpeg-quality=95','--concurrency=3','--muted']
     r=subprocess.run(command,cwd=ROOT/'remotion',capture_output=True,text=True,encoding='utf-8',errors='replace',timeout=1200)
     (REV/'render.log').write_text(r.stdout+r.stderr,encoding='utf-8')

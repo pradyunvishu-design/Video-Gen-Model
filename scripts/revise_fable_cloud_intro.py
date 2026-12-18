@@ -8,6 +8,7 @@ import sys
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
+from pipeline import legacy_paths as portable
 from pipeline.render_v2 import write_concat
 
 PARENT=ROOT/'data/episodes/episode_20260902_fable_mythos_v6_pointers'
@@ -62,11 +63,12 @@ def main():
         shutil.copy2(PARENT/name,EP/name)
     (EP/'thumbnails').mkdir(exist_ok=True)
     shutil.copy2(PARENT/'thumbnails/Claude_Fable_Mythos_Thumbnail.jpg',EP/'thumbnails/Claude_Fable_Mythos_Thumbnail.jpg')
+    reference = portable.asset("VIDEO_FABLE_REFERENCE", "fable/reference.png")
     manifest={'parent':str(PARENT_VIDEO),'parent_sha256':sha(PARENT_VIDEO),'final':str(FINAL),
               'changed_shots':['s000'],'publishing_enabled':False,'public_reuse_cleared':False,
               'source_url':rights['source_url'],'source_sha256':sha(SOURCE),
               'rights_basis':rights['basis'],'rights_record':str(SOURCE.parent/'private_use_record.json'),
-              'user_reference':'C:/Users/kanag/AppData/Local/Temp/codex-clipboard-41641d46-0cdb-4db9-a357-8b17bbf6cc79.png',
+              'user_reference':str(reference) if reference.is_file() else None,
               'new_paid_generation_calls':0,'narration':'Unchanged parent AAC stream, copied without re-encoding',
               'segments':[{'id':r['id'],'path':str(p),'sha256':sha(p),'changed':r['id']=='s000'} for r,p in zip(rows,paths)]}
     dump(EP/'revision_manifest.json',manifest)

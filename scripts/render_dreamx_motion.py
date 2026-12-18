@@ -1,5 +1,11 @@
 """Original silent DreamX diagrams; cached local Remotion frame-sequence render."""
 from __future__ import annotations
+if not __package__:  # Also support python path/to/script.py outside the checkout.
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
+
 import argparse
 import hashlib
 import json
@@ -36,8 +42,8 @@ def render(name, stills_only=False, preview=False):
     dump(pp, props)
     dest = OUT / f'{name}.mp4'
     receipt = OUT / f'{name}.render.json'
-    cmd = [ROOT / 'remotion/node_modules/.bin/remotion.cmd']
-    browser = '--browser-executable=C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
+    cmd = [portable.remotion(ROOT / "remotion")]
+    browser = "--browser-executable=" + str(portable.browser())
     base = ['src/dreamx-entry.tsx', 'DreamXGraphic']
     if stills_only or preview:
         checkpoints = [('settled',179)] if preview else [('opening',0), ('developing',65), ('settled',179), ('exit',props['seconds']*30-1)]

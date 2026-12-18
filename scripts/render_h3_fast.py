@@ -1,6 +1,12 @@
 """Fast, deterministic 1080p assembly for the MiniMax H3 review episode."""
 from __future__ import annotations
 
+if not __package__:  # Also support python path/to/script.py outside the checkout.
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
+
 import hashlib
 import json
 import subprocess
@@ -10,7 +16,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-from pipeline.config import LOCAL_FFMPEG_BIN, PROJECT_ROOT
+from pipeline.config import PROJECT_ROOT
 from pipeline.thumbnail import _font
 
 
@@ -24,8 +30,8 @@ OVERLAY_DIR = RUN_DIR / "fast_overlays"
 MOTION_PACK_MANIFEST = RUN_DIR / "motion_pack" / "manifest.json"
 STYLE_PROFILE_PATH = PROJECT_ROOT / "configs" / "visual_style_profiles" / "ai-news-editorial-v4.json"
 OUTPUT = RUN_DIR / "minimax_h3_10m_review.mp4"
-FFMPEG = str(LOCAL_FFMPEG_BIN / "ffmpeg.exe")
-FFPROBE = str(LOCAL_FFMPEG_BIN / "ffprobe.exe")
+FFMPEG = str(portable.tool("ffmpeg"))
+FFPROBE = str(portable.tool("ffprobe"))
 WIDTH, HEIGHT, FPS = 1920, 1080, 30
 SHOT_SECONDS = 5
 SHOT_COUNT = 120

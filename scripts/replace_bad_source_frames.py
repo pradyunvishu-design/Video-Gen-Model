@@ -1,6 +1,12 @@
 """Replace blocked/irrelevant article frames with honest source-first visuals."""
 from __future__ import annotations
 
+if not __package__:  # Also support python path/to/script.py outside the checkout.
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
+
 import hashlib
 import re
 import textwrap
@@ -14,7 +20,7 @@ from pipeline.models import CaptureArtifact, CapturePlan, CaptureRecord
 from pipeline.project_store import load_project, mark_stage, save_project
 
 
-PROJECT_DIR = Path("data/episodes/episode_20260901_03").resolve()
+PROJECT_DIR = portable.ROOT / "data/episodes/episode_20260901_03"
 COMFY = "src_09022b345bc4"
 GOOGLE = "src_90ba20dc32b5"
 
@@ -26,7 +32,7 @@ def _sha256(path: Path) -> str:
 
 def _font(size: int, bold: bool = False):
     name = "arialbd.ttf" if bold else "arial.ttf"
-    return ImageFont.truetype(str(Path("C:/Windows/Fonts") / name), size)
+    return ImageFont.truetype(str(portable.font_path(name)), size)
 
 
 def _sentences(text: str) -> list[str]:

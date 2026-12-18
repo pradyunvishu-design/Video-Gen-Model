@@ -17,6 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from pipeline import legacy_paths as portable
 BASE = ROOT / 'data/episodes/episode_20260902_fable_mythos'
 OLD = ROOT / 'data/episodes/episode_20260902_fable_mythos_v5_faster'
 PARENT = ROOT / 'data/episodes/episode_20260902_fable_mythos_v7_cloud_intro'
@@ -94,7 +95,7 @@ def review():
     from dotenv import dotenv_values
     digest=sha(EP/'script.json'); target=EP/'script_review.json'
     if target.exists() and read(target).get('script_hash')==digest: return
-    key=dotenv_values(r'C:\Users\kanag\Desktop\Hermes-Workspace\Youtube Automation for Magic hour\.env.worker').get('GEMINI_API_KEY')
+    key=dotenv_values(portable.worker_env()).get('GEMINI_API_KEY')
     evidence={p.stem:p.read_text(encoding='utf-8')[:43000] for p in (EP/'research').glob('*.txt') if p.stem in {'launch','docs','nasa','nasa_svs','protein_research','efs','venus_dataset'}}
     prompt='You are an independent factual and clarity reviewer, not the author. Review the supplied narration against evidence. Flag material false claims, incorrect arithmetic, unexplained terminology, conflation of September 12-target and August 15-target research, or first-person testing claims. Check that illustrative examples are explicitly hypothetical. Do not require additional source details the script does not claim to cover. Basic radar, height, log scale and arithmetic explanations can be checked by general knowledge. Return JSON: passed boolean, issues array of strings, clarity number 1-10, naturalness number 1-10, evidence_notes array of strings. No prior reviews or generation prompts are provided.\n'+json.dumps({'script':read(EP/'script.json')['chapters'],'evidence':evidence})
     r=requests.post('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',headers={'x-goog-api-key':key},json={'contents':[{'parts':[{'text':prompt}]}],'generationConfig':{'responseMimeType':'application/json','temperature':.1,'maxOutputTokens':3500,'thinkingConfig':{'thinkingBudget':0}}},timeout=180)
@@ -112,7 +113,7 @@ def narrate():
     review_record=read(EP/'script_review.json')
     if not review_record['passed'] or review_record['script_hash']!=sha(EP/'script.json'): raise RuntimeError('Unreviewed script')
     script=read(EP/'script.json'); oldn=read(ROOT/'data/episodes/episode_20260902_fable_mythos_v3/narration.json'); timemap=read(OLD/'delivery_edit_plan.json')
-    key=dotenv_values(r'C:\Users\kanag\Desktop\Hermes-Workspace\Youtube Automation for Magic hour\.env.worker').get('GEMINI_API_KEY')
+    key=dotenv_values(portable.worker_env()).get('GEMINI_API_KEY')
     def one(ch):
         text='\n\n'.join(ch['paragraphs']); h=hashlib.sha256((text+script['delivery_direction']).encode()).hexdigest()[:12]
         dest=EP/'audio'/f"{ch['id']}_{h}_master.wav"; receipt=EP/'audio'/f"{ch['id']}_receipt.json"
@@ -319,7 +320,7 @@ def graphics():
         digest=hashlib.sha256((codehash+json.dumps(props,sort_keys=True)).encode()).hexdigest()
         if dest.exists() and receipt.exists() and read(receipt).get('hash')==digest:return
         dump(pp,props);frames=EP/'motion/frames'/name;frames.mkdir(parents=True,exist_ok=True)
-        cmd=['node',str(exe),'render','src/fable-mythos-entry.tsx','FableMythosGraphic',str(frames),'--sequence','--image-format=jpeg','--jpeg-quality=95','--concurrency=3','--muted',f'--props={pp}',f'--public-dir={smallpublic.parent}','--browser-executable=C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe']
+        cmd=['node',str(exe),'render','src/fable-mythos-entry.tsx','FableMythosGraphic',str(frames),'--sequence','--image-format=jpeg','--jpeg-quality=95','--concurrency=3','--muted',f'--props={pp}',f'--public-dir={smallpublic.parent}',"--browser-executable=" + str(portable.browser())]
         r=subprocess.run(cmd,cwd=ROOT/'remotion',capture_output=True,text=True,encoding='utf-8',errors='replace',timeout=1200)
         (dest.with_suffix('.render.log')).write_text(r.stdout+r.stderr,encoding='utf-8')
         if r.returncode:raise RuntimeError((r.stderr+r.stdout)[-2400:])
@@ -337,7 +338,7 @@ def preview_graphics():
         props={'kind':kind,'source':credit,'seconds':10,'revealTimes':[0,1,3,5]}
         pp=EP/'motion'/f'preview_{name}.json';dump(pp,props)
         dest=EP/'qc'/f'preview_{name}.png'
-        cmd=[str(ROOT/'remotion/node_modules/.bin/remotion.cmd'),'still','src/fable-mythos-entry.tsx','FableMythosGraphic',str(dest),'--frame=210',f'--props={pp}','--browser-executable=C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe']
+        cmd=[str(portable.remotion(ROOT / "remotion")),'still','src/fable-mythos-entry.tsx','FableMythosGraphic',str(dest),'--frame=210',f'--props={pp}',"--browser-executable=" + str(portable.browser())]
         r=subprocess.run(cmd,cwd=ROOT/'remotion',capture_output=True,text=True,encoding='utf-8',errors='replace',timeout=180)
         if r.returncode:raise RuntimeError((r.stderr+r.stdout)[-3000:])
         print('Preview',name,flush=True)
@@ -400,7 +401,7 @@ def assemble(sources_only=False):
         vf+="scale=1920:1080:force_original_aspect_ratio=decrease:flags=lanczos,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=0xF3F0E9,setsar=1,fps=30"
         if r.get('source_credit'):
             credit=r['source_credit'].replace(':','').replace("'",'')
-            vf+=f",drawtext=fontfile='C\\:/Windows/Fonts/arial.ttf':text='{credit}':x=80:y=1015:fontsize=25:fontcolor=white:box=1:boxcolor=black@0.7:boxborderw=10"
+            vf+=f",drawtext=fontfile='{portable.drawtext_font('arial.ttf')}':text='{credit}':x=80:y=1015:fontsize=25:fontcolor=white:box=1:boxcolor=black@0.7:boxborderw=10"
         if not still:vf+=f",tpad=stop_mode=clone:stop_duration={r['duration']}"
         if cues:
             ap=EP/'annotations'/f"{r['id']}.ass";write_pointer_ass(cues,r['duration'],ap);vf+=','+ass_filter(ap)

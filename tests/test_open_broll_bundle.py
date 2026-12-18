@@ -1,11 +1,15 @@
 from __future__ import annotations
 
 import json
+
+import pytest
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "output" / "news_weekly_20260822" / "open_broll" / "approved_open_broll_manifest.json"
+
+pytestmark = pytest.mark.skipif(not MANIFEST.is_file(), reason="requires the archived private footage manifest")
 
 
 def test_approved_open_broll_bundle_has_55_reviewed_slots() -> None:

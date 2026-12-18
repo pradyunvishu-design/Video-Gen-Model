@@ -208,6 +208,16 @@ def test_roundup_prefers_source_stack_and_identity_cap_is_enforced() -> None:
 def test_auto_request_renders_identity_package_without_handwritten_layout(
     tmp_path: Path, monkeypatch,
 ) -> None:
+    from dataclasses import replace
+    from pipeline import brand_assets
+    # Use synthetic test swatches, never production logos or a permissive rights gate.
+    monkeypatch.setattr(brand_assets, "DEFAULT_BRAND_ROOT", tmp_path)
+    monkeypatch.setattr(identity_arena_thumbnail, "DEFAULT_BRAND_ROOT", tmp_path)
+    for key in ("claude", "openai"):
+        name = f"{key}.png"
+        Image.new("RGBA", (120, 120), (5, 100, 180, 255)).save(tmp_path / name)
+        monkeypatch.setitem(brand_assets.BRAND_REGISTRY, key,
+                            replace(brand_assets.BRAND_REGISTRY[key], asset_relpath=name))
     request = tmp_path / "request.json"
     request.write_text(json.dumps({
         "schema_version": "thumbnail-request.v1",

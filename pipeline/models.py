@@ -135,7 +135,7 @@ class Shot(BaseModel):
     id: str
     beat_id: str
     asset_type: Literal[
-        "screenshot", "screen_recording", "official_demo", "generated_image",
+        "screenshot", "screen_recording", "official_demo", "provided_clip", "generated_image",
         "generated_video", "concept_animation", "motion_graphic", "chapter_card", "chart"
     ]
     source_id: str | None = None

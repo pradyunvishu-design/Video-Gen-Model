@@ -12,6 +12,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from pipeline import legacy_paths as portable
 from scripts import build_news_weekly_20260822_video as episode
 
 OUT = ROOT / "output" / "news_weekly_20260822"
@@ -59,11 +60,11 @@ FORCED_PATTERNS = {
 
 def font(size: int, bold: bool = False, mono: bool = False) -> ImageFont.FreeTypeFont:
     if mono:
-        path = Path(r"C:\Windows\Fonts\consolab.ttf")
+        path = portable.font_path("consolab.ttf")
     elif bold:
-        path = Path(r"C:\Windows\Fonts\segoeuib.ttf")
+        path = portable.font_path("segoeuib.ttf")
     else:
-        path = Path(r"C:\Windows\Fonts\segoeui.ttf")
+        path = portable.font_path("segoeui.ttf")
     return ImageFont.truetype(str(path), size=size)
 
 

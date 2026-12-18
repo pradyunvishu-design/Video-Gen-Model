@@ -1,4 +1,10 @@
 """Original conceptual DreamX covers, preserving exact official logo pixels."""
+if not __package__:  # Also support python path/to/script.py outside the checkout.
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
+
 import json, hashlib
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps
@@ -7,7 +13,7 @@ ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'data/episodes/episode_20260907_dreamx_creator/thumbnails_v2'
 LOGO=OUT.parent/'thumbnails/dreamx_official_avatar.png'
 def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
-def font(s): return ImageFont.truetype('C:/Windows/Fonts/impact.ttf',s)
+def font(s): return ImageFont.truetype(str(portable.font_path("impact.ttf")),s)
 
 def main():
     brief=json.loads((OUT/'creative_brief.json').read_text())

@@ -1,8 +1,8 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const sharp = require('C:/Users/kanag/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/sharp');
-const root = 'C:/Youtube Automation for Magic hour';
+const sharp = require('sharp');  // Existing local dependency; no auto-install.
+const root = path.resolve(__dirname, '..');
 const out = path.join(root, 'data/episodes/episode_20260919_astra_jobs/thumbnails');
 const plate = path.join(out, 'jobs_space_board_plate_v2.png');
 const logo = path.join(root, 'remotion/public/brands/openai.svg');

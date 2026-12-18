@@ -14,6 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from pipeline import legacy_paths as portable
 
 from pipeline import magichour  # noqa: E402
 from pipeline.config import VOICE_SAMPLE  # noqa: E402
@@ -21,8 +22,8 @@ from pipeline.config import VOICE_SAMPLE  # noqa: E402
 
 OUT = ROOT / "output" / "claude_chips_8m_v2"
 PUBLIC = ROOT / "remotion" / "public" / "episode" / "claude-chips-v2"
-FFMPEG = ROOT / "tools" / "ffmpeg" / "bin" / "ffmpeg.exe"
-FFPROBE = ROOT / "tools" / "ffmpeg" / "bin" / "ffprobe.exe"
+FFMPEG = portable.tool("ffmpeg")
+FFPROBE = portable.tool("ffprobe")
 TARGET_SECONDS = 480.0
 
 

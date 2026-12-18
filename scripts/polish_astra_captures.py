@@ -11,6 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
 from scripts.produce_astra_episode import ROOT, read, dump, sha, run, probe
 from pipeline.render_v2 import duration, write_concat
 from PIL import Image, ImageDraw, ImageChops, ImageStat
@@ -91,7 +92,7 @@ def assemble():
         args=['ffmpeg','-y','-v','error']+(['-loop','1','-framerate','30'] if still else [])+['-i',shot['path']]
         filters=['scale=1920:1080:force_original_aspect_ratio=decrease:flags=lanczos','pad=1920:1080:(ow-iw)/2:(oh-ih)/2','setsar=1','fps=30']
         if shot['kind']!='card':
-            filters += ['drawbox=x=40:y=1010:w=150:h=44:color=black@0.65:t=fill',"drawtext=fontfile='C\\:/Windows/Fonts/arial.ttf':text='OpenAI':x=57:y=1020:fontsize=23:fontcolor=white"]
+            filters += ['drawbox=x=40:y=1010:w=150:h=44:color=black@0.65:t=fill',f"drawtext=fontfile='{portable.drawtext_font('arial.ttf')}':text='OpenAI':x=57:y=1020:fontsize=23:fontcolor=white"]
         run(args+['-vf',','.join(filters),'-frames:v',str(shot['frames']),'-an','-c:v','libx264','-preset','fast','-crf','17','-threads','2','-pix_fmt','yuv420p','-video_track_timescale','15360',str(dest)])
         return index,dest
     with ThreadPoolExecutor(max_workers=3) as pool:

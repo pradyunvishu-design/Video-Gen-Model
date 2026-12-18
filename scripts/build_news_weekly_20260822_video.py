@@ -14,6 +14,7 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from pipeline import legacy_paths as portable
 
 from pipeline.editorial_style import draw_source_credit
 from pipeline.youtube_broll_bundle import load_approved_youtube_broll_bundle
@@ -28,9 +29,8 @@ SOURCES = OUT / "sources"
 NARRATION = OUT / "audio" / "narration_master.m4a"
 CAPTIONS = OUT / "captions_monochrome.ass"
 FINAL = Path(os.environ.get("NEWS_WEEKLY_FINAL") or (OUT / "the_week_in_ai_2026-08-22_10min_review.mp4"))
-FFROOT = Path(r"C:\Users\kanag\Desktop\Hermes-Workspace\Youtube Automation for Magic hour\tools\ffmpeg\bin")
-FFMPEG = FFROOT / "ffmpeg.exe"
-FFPROBE = FFROOT / "ffprobe.exe"
+FFMPEG = portable.tool("ffmpeg")
+FFPROBE = portable.tool("ffprobe")
 
 W, H = 1920, 1080
 FPS = 30
@@ -192,9 +192,9 @@ assert len(SLOT_SECTIONS) == 100
 
 def font(size: int, bold: bool = False, display: bool = False) -> ImageFont.FreeTypeFont:
     if display:
-        path = Path(r"C:\Windows\Fonts\georgiab.ttf" if bold else r"C:\Windows\Fonts\georgia.ttf")
+        path = portable.font_path("georgiab.ttf" if bold else "georgia.ttf")
     else:
-        path = Path(r"C:\Windows\Fonts\segoeuib.ttf" if bold else r"C:\Windows\Fonts\segoeui.ttf")
+        path = portable.font_path("segoeuib.ttf" if bold else "segoeui.ttf")
     return ImageFont.truetype(str(path), size=size)
 
 

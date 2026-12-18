@@ -12,6 +12,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from pipeline import legacy_paths as portable
 from scripts.produce_dreamx_episode import EP, read, dump, sha, run as _run, probe
 from scripts.render_dreamx_source_motion import render_source_shot
 from pipeline.render_v2 import write_concat
@@ -228,7 +229,7 @@ def contact_sheets():
     rows=read(OUT/'timeline.json')
     review=OUT/'review'
     review.mkdir(exist_ok=True)
-    font=ImageFont.truetype('C:/Windows/Fonts/arial.ttf',16)
+    font=ImageFont.truetype(str(portable.font_path("arial.ttf")),16)
     for page in range((len(rows)+11)//12):
         sheet=Image.new('RGB',(1280,636),'#F3F2ED')
         d=ImageDraw.Draw(sheet)
@@ -273,7 +274,7 @@ def cut_sheets():
     selection='+'.join(f"between(n,{row['start_frame']-1},{row['start_frame']})" for row in rows[1:])
     run(['ffmpeg','-y','-v','error','-i',FINAL,'-vf',f"select='{selection}',scale=240:135",
          '-fps_mode','vfr','-frames:v',len(frames),review/'frame_%03d.jpg'],timeout=1200)
-    font=ImageFont.truetype('C:/Windows/Fonts/arial.ttf',14)
+    font=ImageFont.truetype(str(portable.font_path("arial.ttf")),14)
     for page in range((len(frames)+23)//24):
         sheet=Image.new('RGB',(960,966),'#F3F2ED');draw=ImageDraw.Draw(sheet)
         for cell,frame in enumerate(frames[page*24:(page+1)*24]):

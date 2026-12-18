@@ -1,10 +1,57 @@
-# News Weekly Automation
+# Video Generation Pipeline
 
-Quality-first automation for one entertaining, evidence-backed 8-12 minute technology and AI news show each week.
-The system researches and verifies claims, captures source pages with Playwright, writes
-evidence-linked scripts through OpenRouter, creates a single consistent narrator through
-Magic Hour voice cloning, and renders with FFmpeg/Remotion. The local configuration auto-approves
-private drafts; it does **not** upload to YouTube.
+Turn a sourced brief or a finished script into a local **1920×1080 MP4**. This is
+a Python editing pipeline that uses existing services, not a model to train or
+host. Supply your own keys only for the stages you want to run.
+
+## Start here
+
+**First run on a new computer?** Follow [setup](docs/QUICKSTART.md) before
+running anything. Use Python 3.13 (minimum 3.12), FFmpeg with ffprobe, libx264
+and AAC, and the four [starter packages](requirements-starter.txt). No keys
+are needed to try the demo. From the extracted directory:
+
+```sh
+python -m pipeline.starter doctor
+python -m pipeline.starter demo
+python -m pipeline.starter generate examples/starter/brief.json
+```
+
+The technical verification demo (not a production showcase) writes a sample with original graphics and test tones to
+`output/starter/demo-…/preview.mp4`. The last command prints a **plan**, not a
+billable request. None of these three commands loads your keys.
+
+| What you supply | Providers needed |
+| --- | --- |
+| [Example script](examples/starter/scripted.json) and your WAV files | None |
+| Your script, with generated narration | Gemini API key |
+| [Evidence notes](examples/starter/brief.json), with writing, review and narration | OpenRouter and Gemini API keys |
+| [Optional four-second illustration](docs/ANIMATION.md) | Magic Hour key and a separate explicit credit ceiling; off by default |
+
+Run `python -m pipeline.starter init` to create `.env.starter` in this full repository (`.env` in the standalone ZIP) without
+overwriting one. After filling in the keys you need, run
+`python -m pipeline.starter check examples/starter/brief.json` (or use
+`scripted.json` for voice only). This checks local settings without sending
+credentials. The [guide](docs/QUICKSTART.md) covers the explicit paid-call
+opt-in, owned footage, troubleshooting and the Python integration boundary.
+Rendering stops at a private draft with sources, timing and technical checks.
+**No video is posted.** Review the facts, voice, images and rights yourself.
+
+The starter does **not** research topics, find footage, run full automation or
+import into the worker. Its `output/starter/` layout and `starter_…` IDs are
+standalone. Older schemas may reject the `provided_clip` shot type. See
+[legacy tools and migration](docs/LEGACY_PORTABILITY.md) for configuration,
+compatibility and required private inputs.
+
+## Advanced: News Weekly and the worker
+
+The existing production system below is **separate from the quick start**. It
+supports research, browser capture, licensed asset review, narration, n8n jobs
+and additional renderers. It requires more dependencies, provider access,
+assets and setup. Its commands do not use the starter's call limit. Do not
+run a worker production job as an offline test. See
+[package boundaries](SOURCE_PACKAGE.md) and the
+[composer roadmap](docs/VIDEO_COMPOSER_PRODUCT.md).
 
 ## Built-in recording quality
 
@@ -96,26 +143,17 @@ and visual demonstrability contribute to a 0-100 cluster score. Newsletter/commu
 capped and cannot become confirmed narration. The planner also prevents one company or release category
 from swallowing the entire episode.
 
-Run a local weekly plan with:
-
-```powershell
-.\.venv\Scripts\python.exe -m scripts.create_news_weekly
-```
+In the advanced worker, the corresponding job stage is
+`research_news_weekly` (see `n8n/news_weekly_research.json`). It can fetch
+external sources and use provider credits. It is not an offline smoke test.
 
 Newsletter emails can be exported by n8n/Gmail into `data/newsletters/inbox/*.json`. Each item accepts
 `title`, `url`, `publisher`, `published_at`, `body`, `author`, and `category`. Mailbox credentials never
 enter the worker.
 
 If the weekly plan selects a hands-on test, it creates a disabled `model_test_queue` entry. Bind an official
-product URL and explicitly allow generation before capturing it:
-
-```powershell
-.\.venv\Scripts\python.exe -m scripts.configure_weekly_model_test `
-  episode_YYYYMMDD_news_weekly story_id https://official-product.example/app `
-  --prompt "A harmless prompt chosen for this comparison" --allow-generation
-```
-
-The worker stages `configure_model_test` and `run_model_tests` provide the same flow to n8n. Completed
+product URL and explicitly allow generation before capturing it. The worker stages
+`configure_model_test` and `run_model_tests` implement this in n8n. Completed
 1080p browser recordings are automatically assigned to the matching `model_test` beats; an unconfigured
 test can never be narrated as a completed first-person result.
 
@@ -150,7 +188,7 @@ test can never be narrated as a completed first-person result.
 - Background-music ducking, thumbnails, technical QC, a configurable credit safety gate, and
   recoverable targeted revisions.
 
-## Local verification
+## Advanced stack verification (optional)
 
 ```powershell
 python -m venv .venv
@@ -158,12 +196,14 @@ python -m venv .venv
 .\.venv\Scripts\playwright.exe install chromium
 .\.venv\Scripts\python.exe -m pytest -q
 cd remotion
-npm install
+npm ci
 npm run lint
 ```
 
-Tests never call OpenRouter or Magic Hour and therefore spend no credits. Run
-`scripts/run_voice_canary.py` separately when intentionally validating a new narrator.
+Use a clean checkout without credentials. Archived episode, thumbnail plate
+and footage manifest checks skip when the private fixtures are absent.
+Use the [offline starter suite](docs/QUICKSTART.md#for-developers) for the starter only;
+this does not require a browser, Node, or a worker.
 
 ## Browser-sourced visuals
 
@@ -280,52 +320,39 @@ resolution. Frame blending is disabled to keep text and browser footage crisp. S
 include this render profile, so old 4K caches are ignored while completed 1080p assets remain
 resumable.
 
-The researched format playbooks, capture policy, motion vocabulary, and source links are in
-[`CHANNEL_RESEARCH_AND_MOTION_SYSTEM.md`](CHANNEL_RESEARCH_AND_MOTION_SYSTEM.md).
+See [writing contracts](docs/GENERAL_SCRIPT_WRITER.md) and the
+[motion library](docs/reusable-motion-library.md) for public design notes.
 
-## One-time production setup
+## Optional local worker
 
-1. Copy `.env.worker.example` to `.env.worker` and fill in the OpenRouter key, Magic Hour
-   key, a randomly generated worker token of at least 32 characters, and the HTTPS
-   `WORKER_PUBLIC_BASE_URL` used by reviewers. Reverse-proxy only the worker's artifact
-   route publicly; job, slate, and package metadata routes remain bearer-protected.
-2. Put the approved voice sample in `assets/voices/` and set `VOICE_SAMPLE` plus a stable
-   `VOICE_PROFILE_ID` in `.env.worker`. The current profile uses
-   `assets/voices/channel_narrator_approved_english_clean.wav`. This is the uninterrupted
-   center speech isolated from the user-approved narrator WAV. Music-like lead-in and
-   transition audio are excluded; every generated chunk must match its English script.
-3. When permission has been granted but the form will be filed later, set
-   `VOICE_CONSENT_ATTESTED=true`. The worker records the sample SHA-256 and marks the
-   documentation pending. A completed `assets/voice_consent.txt` supersedes the attestation.
-4. Add several pre-cleared music files to `assets/music/`. The render remains valid but
-   intentionally music-free when this directory is empty.
-5. Confirm the Docker network used by n8n. `docker-compose.worker.yml` expects
-   `n8n_default`; change the external network name if the Hostinger stack uses another.
-6. Build and start the isolated worker:
+This is **not required** by the starter. The advanced Python worker assumes
+the larger dependency stack and private assets. For a local health check
+after that setup:
 
-   ```bash
-   docker compose -f docker-compose.worker.yml up -d --build
-   docker compose -f docker-compose.worker.yml ps
-   curl http://127.0.0.1:8080/health
-   ```
+1. In a separate checkout without a starter `.env`, create a private
+   `.env.worker` from `.env.worker.example`. Set a unique, randomly generated
+   `WORKER_API_TOKEN` of at least 32 characters. Never reuse a provider key
+   as the token. Existing shell variables override both files; when both
+   files exist, even an empty value in `.env` wins over `.env.worker`.
+   The worker warns on masked keys; do not merge files blindly. See the
+   [token migration steps](docs/LEGACY_PORTABILITY.md#worker-configuration).
+2. Run `python -m uvicorn pipeline.worker:app --host 127.0.0.1 --port 8080`
+   and check `http://127.0.0.1:8080/health`. This only tests local startup;
+   it does not validate service access. Keep this worker private. No cloud
+   deployment or Docker Compose definition is included in this path.
+3. Before any production job, configure the providers and assets required
+   for that stage. In particular, the older News Weekly narration stage
+   uses Magic Hour with an authorized voice sample and rights record;
+   the starter's Gemini configuration does not replace that path.
+   Keep private recordings, consent records and licensed music outside Git.
+   Review all provider limits and manual approval gates.
 
 ## Authenticated product demos
 
-Authenticated model testing is isolated from the public source crawler. The automation never types,
-receives, or stores a Google password or 2FA code. Create one local Chrome profile and sign in manually:
-
-```powershell
-.\.venv\Scripts\python.exe -m scripts.setup_google_demo_profile --profile google_manual
-```
-
-Chrome opens visibly. Complete sign-in yourself and press Enter in the terminal. The resulting cookies
-remain under `data/browser_profiles/google_manual/` and must never be uploaded or exposed through n8n. The sign-in window is ordinary Chrome—not a Playwright-controlled login—so Google credentials and 2FA never pass through the automation. Close Chrome completely before continuing so the authenticated session is saved.
-
-Copy `configs/demo_specs/google_ai_studio.example.json`, adjust the harmless test prompt and goal, then run:
-
-```powershell
-.\.venv\Scripts\python.exe -m scripts.generate_product_demo configs\demo_specs\google_ai_studio.example.json
-```
+This is an advanced worker feature, not part of the starter. Only use a
+separately prepared, approved browser profile. Manual login and two-factor
+authentication stay outside the job. Never send cookies or profile data
+through n8n. A profile setup wizard is not included in this source package.
 
 The AI sees only bounded visible controls and creates a clean action plan before recording. The final
 pass replays that plan with a visible Bezier cursor, one precise focus ring at the active control, settled
@@ -412,24 +439,24 @@ Create a Header Auth credential named **Video Worker API**:
 - Header: `Authorization`
 - Value: `Bearer <the same WORKER_API_TOKEN from .env.worker>`
 
-Because the current n8n instance runs on Hostinger while the worker runs on the laptop,
-replace `https://WORKER_BASE_URL_REQUIRED.invalid` in all HTTP Request nodes with one
-stable HTTPS tunnel or reverse-proxy URL that reaches local port 8080. `localhost` and
-`127.0.0.1` do not work from the Hostinger n8n container. This installation does not
-include paid n8n Variables, so the URL is deliberately explicit in the exported nodes.
-
-Open each HTTP Request node and select that credential. In the Google Sheets sync,
-select a Google Sheets OAuth2 credential on all six `Sync ...` nodes. The target is
-[AI Media Channel Operations Ledger](https://docs.google.com/spreadsheets/d/1plRnPVf2B-7gJFirba3uXyzCBXdDvHIigl8YM2Ykl6U).
-Publish the two form workflows, test everything manually, then activate the schedules.
-The exported JSON contains no API keys.
+The exported templates are inactive. Replace `https://video-worker.example.com`
+with your own private worker endpoint, bind credentials inside n8n and use
+`REPLACE_WITH_YOUR_SPREADSHEET_ID` as a placeholder only. On the six Google
+Sheets sync nodes, select your own Google Sheets OAuth2 credential and
+your own sheet, restricted to the intended reviewers. Do not export the
+bound workflows or include a private sheet URL in documentation. Keep
+schedules disabled until a separate deployment and cost review.
 
 ## Where data is stored
 
-- `/data/episodes` on the video worker is the durable source of truth for complete
+The starter writes to `output/starter` unless you choose a different path.
+The following applies only to the optional worker, with paths relative to
+the project root unless overridden in its environment.
+
+- `data/episodes` on the video worker is the durable source of truth for complete
   `EpisodeProject` documents, downloaded source media, narration, generated assets,
   captions, thumbnails, manifests, QC reports, and rendered videos.
-- `/data/jobs.sqlite3` stores resumable job state, hashes, progress, errors, and credit
+- `data/jobs.sqlite3` stores resumable job state, hashes, progress, errors, and credit
   accounting. n8n separately retains its normal execution history.
 - Google Sheets is a searchable metadata mirror. It stores the activity log, episode
   status, weekly slate, approvals/revisions, source and rights links, job status, costs,
@@ -437,7 +464,7 @@ The exported JSON contains no API keys.
 - The worker's authenticated `GET /ledger` endpoint normalizes these records; the sync
   workflow upserts them every 15 minutes, so retries do not create duplicate rows.
 
-## Safe live rollout
+## Advanced rollout checklist (not part of setup)
 
 Do not activate the daily schedule first.
 
@@ -484,7 +511,7 @@ Do not activate the daily schedule first.
 - `GET /artifacts/{episode_id}/{name}` returns a single-file artifact with bearer auth
   or a 24-hour HMAC-signed review link. The MP4, four thumbnails, captions, and complete
   `EpisodeProject` preview manifest are each addressable.
-- `GET /health` is intentionally unauthenticated for container health checks.
+- `GET /health` is unauthenticated liveness only. `GET /ready/auth` tests the current bearer, not provider access.
 
 All non-artifact production endpoints require the worker bearer token. Job creation is
 idempotent, and jobs that were running when the service restarted are safely re-queued.

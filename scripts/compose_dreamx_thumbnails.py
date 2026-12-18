@@ -1,11 +1,17 @@
 """Finish existing generated plates with exact official identity and typography."""
+if not __package__:  # Also support python path/to/script.py outside the checkout.
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
+
 import hashlib, json
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 OUT=Path(__file__).resolve().parents[1]/'data/episodes/episode_20260907_dreamx_creator/thumbnails'
 def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
-def font(n): return ImageFont.truetype('C:/Windows/Fonts/arialbd.ttf',n)
+def font(n): return ImageFont.truetype(str(portable.font_path("arialbd.ttf")),n)
 def main():
     logo_path=OUT/'dreamx_official_avatar.png'
     logo=Image.open(logo_path).convert('RGB').crop((38,90,423,355))

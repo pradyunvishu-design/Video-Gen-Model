@@ -1,6 +1,12 @@
 """Deterministic, private-review packaging; never calls an image provider."""
 from __future__ import annotations
 
+if not __package__:  # Also support python path/to/script.py outside the checkout.
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
+
 import hashlib
 import json
 import shutil
@@ -22,8 +28,8 @@ LOGO_PATH = EP / 'media/logo.png'
 LOGO = Image.open(LOGO_PATH).convert('RGBA')
 LOGO_BBOX = LOGO.getbbox()
 LOGO = LOGO.crop(LOGO_BBOX)
-FONT = 'C:/Windows/Fonts/impact.ttf'
-BODY = 'C:/Windows/Fonts/arialbd.ttf'
+FONT = "impact.ttf"
+BODY = "arialbd.ttf"
 
 
 def sha(path):
@@ -31,7 +37,7 @@ def sha(path):
 
 
 def text(im, value, xy, size, fill=INK, font=FONT):
-    ImageDraw.Draw(im).text(xy, value, font=ImageFont.truetype(font, size), fill=fill, anchor='lt')
+    ImageDraw.Draw(im).text(xy, value, font=ImageFont.truetype(str(portable.font_path(font)), size), fill=fill, anchor='lt')
 
 
 def brand(im, x, y, width):
@@ -68,6 +74,7 @@ def save(im, name):
 
 
 def main():
+    portable.thumbnail_validator()
     OUT.mkdir(parents=True, exist_ok=True)
     ledger = json.loads((EP / 'media/ledger.json').read_text())
     used = [entry for entry in ledger if entry['id'] in {'logo', 'example-18', 'example-19', 'example-16'}]
@@ -201,12 +208,9 @@ def main():
         thumb = Image.open(candidate['path']).resize((640, 360), Image.Resampling.LANCZOS)
         contact.paste(thumb, ((i % 2) * 640, (i // 2) * 360))
     contact.save(OUT / 'contact_sheet.png')
-    validator = Path('C:/Users/kanag/.codex/skills/generate-tech-news-thumbnails/scripts/validate_thumbnail.py')
-    results = []
-    for candidate in candidates:
-        # YouTube's byte-size check is reported separately from 1920x1080 visual delivery.
-        completed = subprocess.run([sys.executable, str(validator), candidate['path'], '--manifest', str(manifest_path), '--require-brand'], capture_output=True, text=True)
-        results.append(json.loads(completed.stdout))
+    if not candidates:
+        raise RuntimeError("No thumbnails available for validation.")
+    results = [portable.validate_thumbnail(c["path"], manifest_path) for c in candidates]
     (OUT / 'validation.json').write_text(json.dumps(results, indent=2), encoding='utf-8')
     print(json.dumps({'candidates': len(candidates), 'recommended': str(EP / 'thumbnail.jpg'),
                       'validator_passed': [x['passed'] for x in results], 'bytes': [x['bytes'] for x in results]}, indent=2))

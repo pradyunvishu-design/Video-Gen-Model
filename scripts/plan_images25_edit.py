@@ -1,4 +1,10 @@
 """Frame-exact paragraph-led editorial plan; never loop or extend source clips."""
+if not __package__:  # Also support python path/to/script.py outside the checkout.
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
+
 from pathlib import Path
 import json, math, hashlib, subprocess
 from collections import Counter
@@ -23,7 +29,7 @@ def main():
         dest=EP/'cards/gallery_normalized'/f'{name}.png';dest.parent.mkdir(parents=True,exist_ok=True)
         raw=Image.open(x['path']).convert('RGB');raw.thumbnail((1880,1006),Image.Resampling.LANCZOS)
         im=Image.new('RGB',(1920,1080),'#f4f3ef');im.paste(raw,((1920-raw.width)//2,(1022-raw.height)//2))
-        draw=ImageDraw.Draw(im);font=ImageFont.truetype('C:/Windows/Fonts/arial.ttf',23)
+        draw=ImageDraw.Draw(im);font=ImageFont.truetype(str(portable.font_path("arial.ttf")),23)
         draw.text((52,1025),'Source — OpenAI',font=font,fill='#41413c');im.save(dest)
         row={'asset_id':'picture_'+name,'path':str(dest),'kind':'picture','source_url':x['source_url'],'relevance':x['caption'],'framing':[0,0,1920,1080],'normalization':'Full original image fitted without crop; neutral matte and quiet source credit','source_hash':x['sha256'],'sha256':sha(dest)}
         assets[row['asset_id']]=row;gallery.append(row)

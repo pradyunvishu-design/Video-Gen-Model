@@ -1,6 +1,12 @@
 """Source-led Qwen evaluation episode using existing channel audio/render utilities."""
 from __future__ import annotations
 
+if not __package__:  # Also support python path/to/script.py outside the checkout.
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
+
 import argparse
 import hashlib
 import json
@@ -153,9 +159,9 @@ def graphics():
         if dest.exists() and receipt.exists() and shared.read(receipt).get('input_hash')==sig:return
         frames=EP/'motion/frames'/kind;frames.mkdir(parents=True,exist_ok=True)
         pp=dest.with_suffix('.props.json');shared.dump(pp,props)
-        executable=ROOT/'remotion/node_modules/.bin/remotion.cmd'
+        executable=portable.remotion(ROOT / "remotion")
         cmd=[str(executable),'render','src/qwen21-entry.tsx','Qwen21Graphic',str(frames.resolve()),f'--props={pp.resolve()}',
-             '--browser-executable=C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe','--sequence','--image-format=jpeg','--jpeg-quality=95','--concurrency=3','--muted']
+             "--browser-executable=" + str(portable.browser()),'--sequence','--image-format=jpeg','--jpeg-quality=95','--concurrency=3','--muted']
         print('Rendering diagram',kind,flush=True)
         r=subprocess.run(cmd,cwd=ROOT/'remotion',capture_output=True,text=True,encoding='utf-8',errors='replace',timeout=1200)
         dest.with_suffix('.render.log').write_text(r.stdout+r.stderr,encoding='utf-8')

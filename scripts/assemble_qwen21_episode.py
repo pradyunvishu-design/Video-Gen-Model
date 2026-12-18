@@ -1,5 +1,11 @@
 """Speech-aligned Qwen source edit using the existing verified episode assembler."""
 from __future__ import annotations
+if not __package__:  # Also support python path/to/script.py outside the checkout.
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
+
 import argparse
 import math
 from collections import Counter
@@ -65,7 +71,7 @@ def picture(asset,variant='full'):
     ratio=min(1680/im.width,890/im.height,2.5)
     im=im.resize((round(im.width*ratio),round(im.height*ratio)),Image.Resampling.LANCZOS)
     out.alpha_composite(im,((1920-im.width)//2,(995-im.height)//2))
-    draw=ImageDraw.Draw(out);font=ImageFont.truetype('C:/Windows/Fonts/arial.ttf',25)
+    draw=ImageDraw.Draw(out);font=ImageFont.truetype(str(portable.font_path("arial.ttf")),25)
     credit='Source: Qwen — official model showcase'
     if variant in {'light','dark'}:credit+=' · background added to inspect transparency'
     if variant=='detail':credit+=' · detail crop'
@@ -175,7 +181,7 @@ def delivery_checks():
                 '-fps_mode','vfr',str(folder/'frame_%03d.jpg')],timeout=1200)
     pictures=sorted(folder.glob('frame_*.jpg'))
     if len(pictures)!=len(indices):raise RuntimeError('Incomplete boundary samples')
-    font=ImageFont.truetype('C:/Windows/Fonts/arial.ttf',19)
+    font=ImageFont.truetype(str(portable.font_path("arial.ttf")),19)
     for page in range(math.ceil(len(pictures)/12)):
         canvas=Image.new('RGB',(1280,1188),'#eeeeea');draw=ImageDraw.Draw(canvas)
         for j,path in enumerate(pictures[page*12:(page+1)*12]):

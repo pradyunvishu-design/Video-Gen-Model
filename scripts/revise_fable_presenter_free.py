@@ -8,11 +8,12 @@ import sys
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
+from pipeline import legacy_paths as portable
 from scripts import produce_fable_mythos_episode as base
 ORIGINAL=ROOT/'data/episodes/episode_20260902_fable_mythos'
 PARENT=ROOT/'data/episodes/episode_20260902_fable_mythos_v2'
 EP=ROOT/'data/episodes/episode_20260902_fable_mythos_v3'
-ATTACHED=Path('C:/Users/kanag/Downloads/zubenelgenubi_connected_master (1).wav')
+ATTACHED=portable.asset("VIDEO_FABLE_VOICE", "fable/reference.wav")
 REFERENCE=ROOT/'output/voice_canary/measured_original_tech_host_v4_round2/zubenelgenubi_connected_master.wav'
 
 def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -76,7 +77,7 @@ def preview():
     folder.mkdir(parents=True,exist_ok=True)
     sheet=Image.new('RGB',(1440,len(clips)*296),'#f3f0e9')
     draw=ImageDraw.Draw(sheet)
-    font=ImageFont.truetype('C:/Windows/Fonts/arial.ttf',18)
+    font=ImageFont.truetype(str(portable.font_path("arial.ttf")),18)
     for i,(cid,c) in enumerate(clips.items()):
         a,b=c['visible_range']
         for j,t in enumerate((a+.1,(a+b)/2,b-.15)):
@@ -104,7 +105,7 @@ def verify():
     folder.mkdir(exist_ok=True)
     edited=[r for r in rows if r.get('editorial_filter')]
     video=EP/'Claude_Fable_51_and_Mythos_1080p.mp4'
-    font=ImageFont.truetype('C:/Windows/Fonts/arial.ttf',18)
+    font=ImageFont.truetype(str(portable.font_path("arial.ttf")),18)
     for page in range((len(edited)+4)//5):
         batch=edited[page*5:(page+1)*5]
         sheet=Image.new('RGB',(1440,len(batch)*296),'#f3f0e9')

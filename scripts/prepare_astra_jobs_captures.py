@@ -1,4 +1,10 @@
 """Readable centered crops from authentic browser captures; never fabricate webpages."""
+if not __package__:  # Also support python path/to/script.py outside the checkout.
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
+
 from pathlib import Path
 from scripts.produce_astra_jobs_episode import EP,SOURCES
 from scripts.produce_astra_episode import read,dump,sha,run,probe
@@ -28,7 +34,7 @@ def main():
   digest=sha(source)+str(crop)+sha(Path(__file__))
   if not dest.exists() or not receipt.exists() or read(receipt).get('input_hash')!=digest:
    label='Source - ILO / NASK, May 2025' if evidence=='I' else 'Source - OpenAI, September 2026'
-   vf=f"crop={w}:{h}:{x}:{y},scale=1920:990:force_original_aspect_ratio=decrease:flags=lanczos,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:black,drawbox=x=0:y=1018:w=1920:h=62:color=black@0.75:t=fill,drawtext=fontfile='C\\:/Windows/Fonts/arial.ttf':text='{label}':fontsize=23:fontcolor=white:x=45:y=1038"
+   vf=f"crop={w}:{h}:{x}:{y},scale=1920:990:force_original_aspect_ratio=decrease:flags=lanczos,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:black,drawbox=x=0:y=1018:w=1920:h=62:color=black@0.75:t=fill,drawtext=fontfile='{portable.drawtext_font('arial.ttf')}':text='{label}':fontsize=23:fontcolor=white:x=45:y=1038"
    run(['ffmpeg','-y','-v','error','-i',str(source),'-vf',vf,'-frames:v','1',str(dest)])
    dump(receipt,{'input_hash':digest,'sha256':sha(dest),'source_sha256':sha(source),'crop':crop})
   rows.append({'id':ident,'path':str(dest),'source_url':SOURCES[evidence],'kind':'article','caption':caption,'evidence_id':evidence,'capture_type':'authentic_browser_capture_centered_readable_crop','source_path':str(source),'source_sha256':sha(source),'sha256':sha(dest),'crop':crop,'native_dimensions':[1823,1072],'publishing_enabled':False,'rights_basis':'Limited source passage for direct explanatory commentary; publication review pending','annotation':'Precise crop to relevant passage; no guessed underline or fakecursor','max_editorial_uses':2})

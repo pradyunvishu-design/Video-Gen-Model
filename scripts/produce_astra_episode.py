@@ -8,6 +8,7 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import re
 import subprocess
 import sys
@@ -21,6 +22,7 @@ from dotenv import dotenv_values
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from pipeline import legacy_paths as portable
 EP = ROOT / 'data/episodes/episode_20260905_gpt6_astra'
 LAUNCH = 'https://openai.com/index/gpt-6-astra/'
 FINAL = EP / 'GPT6_Astra_Explained_1080p.mp4'
@@ -45,23 +47,31 @@ def run(cmd, timeout=600):
     return result.stdout
 
 def probe(path):
-    return json.loads(run(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(path)]))
+    return json.loads(run([str(portable.tool('ffprobe')),'-v','error','-show_streams','-show_format','-of','json',str(path)]))
 
 def env():
+    """Resolve this recipe's settings before imports that initialize worker dotenv."""
+    worker = portable.worker_env()
+    # Keep the historical nonempty repo-over-worker fallback only in implicit mode.
+    files = [worker] if os.environ.get('VIDEO_WORKER_ENV', '').strip() else [worker, ROOT / '.env']
     vals = {}
-    for p in [Path(r'C:\Users\kanag\Desktop\Hermes-Workspace\Youtube Automation for Magic hour\.env.worker'), ROOT/'.env']:
-        if p.exists():
-            vals.update({k:v for k,v in dotenv_values(p).items() if v})
+    for path in files:
+        if path.is_file():
+            vals.update({k: v for k, v in dotenv_values(path).items() if v})
+    for name in ('YOUTUBE_API_KEY', 'OPENROUTER_API_KEY', 'GEMINI_API_KEY'):
+        if name in os.environ:  # an explicit blank disables that credential
+            vals[name] = os.environ[name]
     return vals
 
 def discover():
     """Search the existing YouTube Data API without acquiring YouTube videos."""
-    from pipeline.youtube_broll import _youtube_get, _video_details
     e = env()
-    key = next((v for k,v in e.items() if 'YOUTUBE' in k and 'KEY' in k), None)
+    key = e['YOUTUBE_API_KEY'] if 'YOUTUBE_API_KEY' in e else next(
+        (v for k, v in e.items() if 'YOUTUBE' in k and 'KEY' in k), None)
     if not key:
         dump(EP/'research/youtube_search.json', {'status':'key_unavailable'})
         return
+    from pipeline.youtube_broll import _youtube_get, _video_details
     result = _youtube_get('search', {'part':'snippet','q':'GPT-6 Astra OpenAI','type':'video','maxResults':12}, api_key=key)
     ids = [x['id']['videoId'] for x in result.get('items',[]) if x.get('id',{}).get('videoId')]
     details = _video_details(ids, api_key=key)
@@ -128,13 +138,14 @@ def acquire():
     dump(EP/'media/acquisition_errors.json',errors)
 
 def review():
-    from pipeline.editorial import call_openrouter,capture_openrouter_usage
-    import pipeline.editorial as editorial
     script=read(EP/'script.json'); digest=sha(EP/'script.json')
     receipt=EP/'script_review.json'
     if receipt.exists() and read(receipt).get('script_hash')==digest:
         print('Using cached review',flush=True); return
-    editorial.OPENROUTER_API_KEY=env().get('OPENROUTER_API_KEY','')
+    key = env().get('OPENROUTER_API_KEY', '')
+    from pipeline.editorial import call_openrouter,capture_openrouter_usage
+    import pipeline.editorial as editorial
+    editorial.OPENROUTER_API_KEY=key
     sources={p.stem:p.read_text(encoding='utf-8')[:45000] for p in (EP/'research').glob('*.txt')}
     spend_path=EP/'provider_usage.json'
     spend=read(spend_path) if spend_path.exists() else {'openrouter_usd':0.,'openrouter_cap_usd':1.,'calls':[],'magichour_credits':0}
@@ -154,11 +165,12 @@ DIRECTOR='''Read only the transcript. One consistent original Zubenelgenubi male
 '''
 
 def narrate(director_overrides=None):
+    key = env().get('GEMINI_API_KEY')
     from pipeline.gemini_tts import GeminiTTSClient
     from pipeline.render_v2 import concat_audio, make_silence, duration
     approved=read(EP/'script_review.json')
     if not approved['passed'] or approved['script_hash']!=sha(EP/'script.json'): raise RuntimeError('Script review not passed')
-    script=read(EP/'script.json');key=env().get('GEMINI_API_KEY')
+    script=read(EP/'script.json')
     def one(ch):
         director=(director_overrides or {}).get(ch['id'],DIRECTOR)
         text='\n\n'.join(ch['paragraphs']);h=hashlib.sha256((director+text).encode()).hexdigest()[:12]

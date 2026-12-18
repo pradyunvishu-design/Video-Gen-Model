@@ -1,5 +1,11 @@
 """Silent original Images 2.5 editorial diagrams. Existing Remotion sequence pipeline."""
 from __future__ import annotations
+if not __package__:  # Also support python path/to/script.py outside the checkout.
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
+
 import argparse, hashlib, json, subprocess, time, shutil
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
@@ -19,7 +25,7 @@ def render(name,stills=False):
  pp=OUT/f'{name}.props.json';dump(pp,props)
  assetdir=OUT/'public_assets';(assetdir/'brands').mkdir(parents=True,exist_ok=True)
  shutil.copy2(ROOT/'remotion/public/brands/openai.svg',assetdir/'brands/openai.svg')
- cmd=[ROOT/'remotion/node_modules/.bin/remotion.cmd'];base=['src/images25-entry.tsx','Images25Graphic',f'--public-dir={assetdir}'];browser='--browser-executable=C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
+ cmd=[portable.remotion(ROOT / "remotion")];base=['src/images25-entry.tsx','Images25Graphic',f'--public-dir={assetdir}'];browser="--browser-executable=" + str(portable.browser())
  if stills:
   for label,frame in [('opening',0),('developing',105),('settled',209),('exit',299)]:
    run(cmd+['still']+base+[OUT/f'{name}_{label}.png',f'--props={pp}',browser,f'--frame={frame}','--image-format=png'],cwd=ROOT/'remotion')

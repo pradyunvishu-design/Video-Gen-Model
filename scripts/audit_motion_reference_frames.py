@@ -23,7 +23,7 @@ def build(root: Path, output: Path, count: int = 50):
     if len(eligible) < count:
         raise ValueError(f'Only {len(eligible)} non-holdout records have cached visual evidence')
     output.mkdir(parents=True, exist_ok=True)
-    font = ImageFont.truetype('C:/Windows/Fonts/arial.ttf', 22)
+    font = ImageFont.load_default(size=22)
     boards = []
     for offset in range(0, len(eligible), 6):
         board = Image.new('RGB', (1920, 1740), '#eeeeea')

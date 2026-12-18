@@ -1,6 +1,8 @@
 """FFmpeg timeline renderer for dense mixed-media EpisodeProject shot plans."""
 from __future__ import annotations
 
+from . import legacy_paths as portable
+
 import json
 import random
 import subprocess
@@ -125,7 +127,7 @@ def _source_label_filter(label: str) -> str:
     # Static Windows FFmpeg builds can lack a usable Fontconfig installation.
     # Pin a known system font so source labels remain deterministic and do not
     # crash otherwise valid footage renders.
-    font = "C\\:/Windows/Fonts/arialbd.ttf"
+    font = portable.drawtext_font("arialbd.ttf")
     return (
         f"drawtext=fontfile='{font}':text='SOURCE · {safe}':fontcolor=white:fontsize=30:"
         "box=1:boxcolor=black@0.68:boxborderw=14:x=42:y=42"

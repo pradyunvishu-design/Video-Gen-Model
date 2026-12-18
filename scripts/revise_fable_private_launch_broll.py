@@ -14,6 +14,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from pipeline import legacy_paths as portable
 from pipeline.render_v2 import write_concat
 
 PARENT = ROOT / 'data/episodes/episode_20260902_fable_mythos_v3'
@@ -106,7 +107,7 @@ def assemble():
         if path.exists() and receipt.exists() and read(receipt).get('hash') == digest and read(receipt).get('output_sha256') == sha(path):
             return path
         path.parent.mkdir(parents=True, exist_ok=True)
-        vf = "setsar=1,format=yuv420p,drawtext=fontfile='C\\:/Windows/Fonts/arial.ttf':text='Anthropic':fontcolor=white:fontsize=23:box=1:boxcolor=black@0.70:boxborderw=9:x=w-tw-40:y=34"
+        vf = f"setsar=1,format=yuv420p,drawtext=fontfile='{portable.drawtext_font('arial.ttf')}':text='Anthropic':fontcolor=white:fontsize=23:box=1:boxcolor=black@0.70:boxborderw=9:x=w-tw-40:y=34"
         run(['ffmpeg', '-y', '-v', 'error', '-ss', str(row['source_in']), '-i', str(SOURCE),
              '-an', '-vf', vf, '-t', str(row['duration']), '-r', '30', '-c:v', 'libx264',
              '-preset', 'fast', '-crf', '17', '-threads', '2', '-pix_fmt', 'yuv420p',
@@ -169,7 +170,7 @@ def verify():
     checks['no_blackouts'] = black.returncode == 0 and not events
     qc = EP / 'qc'
     qc.mkdir(exist_ok=True)
-    font = ImageFont.truetype('C:/Windows/Fonts/arial.ttf', 20)
+    font = ImageFont.truetype(str(portable.font_path("arial.ttf")), 20)
     sheet = Image.new('RGB', (1440, 4 * 304), '#eae8e2')
     draw = ImageDraw.Draw(sheet)
     for i, row in enumerate(r for r in rows if r['id'] in EDITS):

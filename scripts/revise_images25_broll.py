@@ -1,5 +1,11 @@
 """Revision-only edit: complete official demo beats, unchanged approved narration."""
 from __future__ import annotations
+if not __package__:  # Also support python path/to/script.py outside the checkout.
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from pipeline import legacy_paths as portable
+
 import argparse
 import json
 import math
@@ -161,7 +167,7 @@ def review():
         return result
     with ThreadPoolExecutor(max_workers=3) as pool:
         pairs=list(pool.map(capture,enumerate(rows)))
-    font=ImageFont.truetype('C:/Windows/Fonts/arial.ttf',18)
+    font=ImageFont.truetype(str(portable.font_path("arial.ttf")),18)
     for start in range(0,len(rows),8):
         group=rows[start:start+8]
         sheet=Image.new('RGB',(1920,1200),'#171717');draw=ImageDraw.Draw(sheet)

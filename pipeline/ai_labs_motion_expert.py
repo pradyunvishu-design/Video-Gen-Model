@@ -1754,9 +1754,6 @@ def inspect_evaluation_render(video: Path, snapshots_dir: Path) -> dict[str, Any
 
 
 def render_evaluation_package(run: MotionExpertRun, project_dir: Path) -> tuple[Path, dict[str, Any]]:
-    npx = shutil.which("npx.cmd") or shutil.which("npx")
-    if not npx:
-        raise RuntimeError("HyperFrames render requires npx")
     composition_hash = hashlib.sha256((project_dir / "index.html").read_bytes()).hexdigest()[:10]
     output = project_dir / "renders" / f"ai_labs_motion_expert_60s_{composition_hash}.mp4"
     qc_path = project_dir / "local_qc.json"
@@ -1776,6 +1773,9 @@ def render_evaluation_package(run: MotionExpertRun, project_dir: Path) -> tuple[
             run.artifacts["local_qc"] = str(qc_path)
             save_motion_expert_run(run)
             return output, cached_qc
+    npx = shutil.which("npx.cmd") or shutil.which("npx")
+    if not npx:
+        raise RuntimeError("HyperFrames render requires npx")
     check = subprocess.run(
         [npx, "hyperframes@0.8.26", "check", ".", "--json", "--snapshots", "--timeout", "30000"],
         cwd=project_dir, capture_output=True, text=True, timeout=300,
